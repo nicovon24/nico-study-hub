@@ -4,6 +4,9 @@ import { QuestionMedia } from "@/components/question-media";
 import { requireUserId } from "@/lib/access";
 import { db } from "@/lib/db";
 import { itemsOf, submit, expireSession, abandonSession } from "@/features/quiz/session";
+import { QuizFocus } from "@/components/quiz-focus";
+import { QuizIcon } from "@/components/quiz-icon";
+import { PendingButton } from "@/components/pending-button";
 import { QuestionForm } from "@/components/question-form";
 import { exactMatch } from "@/features/quiz/rules";
 
@@ -63,15 +66,15 @@ export default async function Study({params,searchParams}:{params:Promise<{sessi
   }
   const completed=items.filter(i=>i.confirmed||i.selected.length).length;
   const correct=item.confirmed&&exactMatch(q.correct,item.selected);
-  return <div className="stack">
-    <header className="page-head spread"><div><div className="eyebrow">{session.module} / {session.trackId} · {session.mode}</div><h1>Sesión de estudio</h1><p>Pregunta {index+1} de {items.length} · {completed} respondidas</p></div></header>
-    <div className="progress-track" aria-label="Progreso"><div style={{width:completed/items.length*100+"%"}}/></div>
-    <section className="card stack">
-      <div className="spread"><span className="badge">{q.topic}{q.subtopic?" · "+q.subtopic:""}</span><form action={toggleBookmark}><button className="secondary" aria-pressed={marked}>{marked?"★ Favorita":"☆ Favorita"}</button></form></div>
-      <h2 className="whitespace-pre-wrap text-xl">{q.text}</h2><QuestionMedia question={q}/>
-      <QuestionForm key={index+":"+String(item.confirmed)} index={index} total={items.length} type={q.type} mode={session.mode} options={item.optionIds.map(id=>q.options.find(o=>o.id===id)!)} selected={item.selected} confirmed={!!item.confirmed} deadline={session.deadlineAt?.toISOString()??null} statuses={items.map(it=>!!it.confirmed||!!it.selected.length)} flagged={items.map(it=>!!it.flagged)} currentFlag={!!item.flagged} action={answer} saveDraft={saveDraft}/>
-      {item.confirmed&&session.mode!=="EXAM"&&<div className="card stack" role="status"><h3 className={correct?"success":"danger"}>{correct?"Respuesta correcta":"Respuesta incorrecta"}</h3><p>{q.explanation}</p><p><strong>Correctas:</strong> {q.options.filter(o=>q.correct.includes(o.id)).map(o=>o.text).join(" · ")}</p><p className="muted break-all text-sm">Fuente: {/notion\.(so|site|com)|app\.notion/i.test(q.source)?"Apuntes de estudio (referencia privada)":q.source}</p></div>}
-    </section>
-    <details className="card no-print"><summary>Abandonar sesión</summary><p className="muted my-3">Se conservarán tus intentos confirmados. El examen no será corregido.</p><form action={abandon}><button className="secondary danger">Confirmar abandono</button></form></details>
-  </div>;
+  return <QuizFocus>
+    <QuestionForm key={index+":"+String(item.confirmed)} index={index} total={items.length} type={q.type} mode={session.mode}
+      track={session.trackId} completed={completed} options={item.optionIds.map(id=>q.options.find(o=>o.id===id)!)} selected={item.selected}
+      confirmed={!!item.confirmed} deadline={session.deadlineAt?.toISOString()??null} statuses={items.map(it=>!!it.confirmed||!!it.selected.length)}
+      flagged={items.map(it=>!!it.flagged)} currentFlag={!!item.flagged} action={answer} saveDraft={saveDraft}
+      bookmark={<form action={toggleBookmark}><PendingButton iconOnly className="quiz-icon quiz-favorite" aria-pressed={marked} aria-label={marked?"Quitar de favoritos":"Añadir a favoritos"} title={marked?"Quitar de favoritos":"Añadir a favoritos"}><QuizIcon name="star" filled={marked}/></PendingButton></form>}
+      question={<><span className="quiz-topic">{q.topic}{q.subtopic?" · "+q.subtopic:""}</span><h2 className="quiz-question whitespace-pre-wrap">{q.text}</h2><QuestionMedia question={q}/></>}
+      feedback={item.confirmed&&session.mode!=="EXAM"&&<div className="quiz-feedback" role="status"><h3 className={correct?"success":"danger"}>{correct?"Respuesta correcta":"Respuesta incorrecta"}</h3><p>{q.explanation}</p><p><strong>Correctas:</strong> {q.options.filter(o=>q.correct.includes(o.id)).map(o=>o.text).join(" · ")}</p><p className="muted break-all text-xs">Fuente: {/notion\.(so|site|com)|app\.notion/i.test(q.source)?"Apuntes de estudio (referencia privada)":q.source}</p></div>}
+      abandon={<form action={abandon}><p className="muted text-sm">Se conservarán tus intentos confirmados. El examen no será corregido.</p><PendingButton className="secondary danger mt-3">Confirmar abandono</PendingButton></form>}
+    />
+  </QuizFocus>;
 }

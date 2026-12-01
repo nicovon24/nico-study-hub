@@ -13,8 +13,8 @@ test.describe("motor de estudio",()=>{
     await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible({timeout:15000});
     const outsider=await browser.newContext();
     try { const other=await outsider.newPage(); await other.goto(page.url()); await expect(other.getByRole("heading",{name:"Sesión de estudio"})).toHaveCount(0); } finally { await outsider.close(); }
-    await page.getByRole("button",{name:/Favorita/}).click();
-    await expect(page.getByRole("button",{name:"★ Favorita"})).toBeVisible();
+    await page.getByRole("button",{name:"Añadir a favoritos"}).click();
+    await expect(page.getByRole("button",{name:"Quitar de favoritos"})).toBeVisible();
     const option=page.locator("fieldset input").first();
     await option.check();
     await page.getByRole("button",{name:"Confirmar respuesta"}).click();
@@ -36,11 +36,11 @@ test.describe("motor de estudio",()=>{
     await page.getByLabel("Cantidad").fill("1");
     await page.getByRole("button",{name:"Iniciar sesión de estudio"}).click();
     await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible();
-    await expect(page.getByRole("button",{name:"★ Favorita"})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Quitar de favoritos"})).toBeVisible();
   });
   test("examen conserva borradores y solo corrige al finalizar",async({page})=>{
     await login(page);
-    await page.getByRole("link",{name:"Claude",exact:true}).click();
+    await page.getByRole("link",{name:"AWS",exact:true}).click();
     await page.getByLabel("Modo").selectOption("EXAM");
     await page.getByLabel("Cantidad").fill("2");
     await page.getByRole("button",{name:"Iniciar sesión de estudio"}).click();
@@ -49,12 +49,21 @@ test.describe("motor de estudio",()=>{
     await expect(page.getByText("Borrador guardado automáticamente")).toBeVisible();
     await page.reload();
     await expect(page.locator("fieldset input").first()).toBeChecked();
+    await page.getByRole("button",{name:"Marcar para revisar"}).click();
+    await expect(page.getByRole("button",{name:"Quitar marca"})).toHaveAttribute("aria-pressed","true");
+    await page.getByRole("button",{name:"Pantalla completa"}).click();
+    await expect(page.locator(".quiz-shell")).toHaveAttribute("data-focus","true");
     await page.getByRole("button",{name:"Guardar y siguiente"}).click();
+    await expect(page.locator(".quiz-shell")).toHaveAttribute("data-focus","true");
     await expect(page.getByText("Pregunta 2 de 2")).toBeVisible();
     await expect(page.getByText(/Respuesta correcta|Respuesta incorrecta/)).toHaveCount(0);
-    await page.getByRole("button",{name:"Anterior"}).click();
+    await page.getByLabel("Navegador de preguntas").click();
+    await page.getByRole("button",{name:/Ir a pregunta 1/}).click();
     await expect(page.getByText("Pregunta 1 de 2")).toBeVisible();
     await expect(page.locator("fieldset input").first()).toBeChecked();
+    await expect(page.getByRole("button",{name:"Quitar marca"})).toHaveAttribute("aria-pressed","true");
+    await page.getByRole("button",{name:"Salir de pantalla completa"}).click();
+    await expect(page.locator(".quiz-shell")).toHaveAttribute("data-focus","false");
     await page.reload();
     await expect(page.locator("fieldset input").first()).toBeChecked();
     page.once("dialog",d=>d.accept());

@@ -2,6 +2,8 @@
 
 **Producción: https://nico-study-hub.vercel.app**
 
+AWS e Interviews están disponibles para estudio. Claude se muestra como **In progress**; su catálogo se conserva para habilitarlo más adelante. Las sesiones incluyen vista compacta y pantalla completa, con interfaz específica para examen.
+
 Plataforma personal de estudio: AWS, Claude y entrevistas. Next.js App Router, TypeScript, Tailwind, Prisma, Neon y Recharts. [Roadmap](docs/TASKS.md).
 
 ## Local

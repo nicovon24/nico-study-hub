@@ -35,3 +35,8 @@ Cada etapa: propuesta OpenSpec, escenario/criterio, RED significativo, GREEN, re
 
 ## Dependencias abiertas
 Proyecto Vercel existente vinculado a GitHub. Migraciones probadas en development y aplicadas a production vacío. Catálogos privados sincronizados. Código publicado en main (implementación 64b891a), GitHub Actions verde, Vercel producción READY dpl_AFFwRCHPLJnE3zghRWn2p4pNDfnF. Smoke público en https://nico-study-hub.vercel.app: raíz → Dashboard sin login, AWS/Claude/Interviews/History/Analytics cargan, navegación móvil sin overflow. Catálogo producción: 3150 AWS, 120 Claude, 80 interviews, 15 mapas; 25 originales en Git. Tests locales: Vitest 7/7, Playwright 6/6 sobre development; CI sin secretos omite integraciones DB. OpenSpec archivado y specs consolidadas.
+
+## Actualización de interfaz
+- [x] Pantalla de preguntas compacta, iconos accesibles, navegación plegable y fullscreen.
+- [x] Examen: tarjetas de respuestas, pie fijo con progreso y avance/omisión; corrección al finalizar.
+- [x] Claude visible como In progress, sin iniciar nuevas sesiones; datos existentes conservados.

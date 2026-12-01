@@ -11,6 +11,14 @@ export default async function ModulePage({ params, searchParams }: { params:Prom
   if (!Object.hasOwn(tracks,name)) notFound();
   const moduleName=name as Module;
   await requireUserId();
+  if(moduleName==="claude")return <div className="stack">
+    <header className="page-head"><div className="eyebrow">Módulos de estudio / Claude</div><h1>Claude Certifications</h1><p>Developer & Architect Foundations</p></header>
+    <section className="card stack" style={{maxWidth:680}}>
+      <div><span className="badge">In progress</span></div>
+      <h2>Esta sección está en desarrollo</h2>
+      <p className="muted">Las certificaciones de Claude estarán disponibles próximamente.</p>
+    </section>
+  </div>;
   const bank=await bankFor(moduleName);
   const maps=moduleName==="aws"?await readArtifact<StudyMap>("aws-maps"):[];
   const objective=bank.filter(q=>q.type!=="flashcard");
@@ -27,7 +35,7 @@ export default async function ModulePage({ params, searchParams }: { params:Prom
     redirect("/study/"+session.id+"?i=0");
   }
   return <div className="stack">
-    <header className="page-head"><div className="eyebrow">Módulos de estudio / {moduleName}</div><h1>{moduleName==="aws"?"AWS Certifications":moduleName==="claude"?"Claude Certifications":"Technical Interviews"}</h1><p>Elegí tu objetivo y configurá una sesión a tu ritmo.</p></header>
+    <header className="page-head"><div className="eyebrow">Módulos de estudio / {moduleName}</div><h1>{moduleName==="aws"?"AWS Certifications":"Technical Interviews"}</h1><p>Elegí tu objetivo y configurá una sesión a tu ritmo.</p></header>
     <div className="cards">{Object.entries(tracks[moduleName]).map(([id,title])=><article className="card" key={id}><div className="eyebrow">{id}</div><h2>{title}</h2><div className="metric">{new Set(objective.filter(q=>q.tracks[id]).map(q=>q.id)).size}</div><p className="muted">Preguntas objetivas</p></article>)}</div>
     <section className="card stack"><h2>Configurar sesión</h2>{error&&<p className="danger" role="alert">No hay preguntas para estos filtros. Probá otra configuración.</p>}{!bank.length&&<p className="muted">Banco privado no instalado. Importá los HTML originales antes de empezar.</p>}
       <Setup module={moduleName} trackLabels={tracks[moduleName]} questions={objective.map(({id,locale,tracks,topic,subtopic,difficulty})=>({id,locale,tracks,topic,subtopic,difficulty}))} action={start} initialReview={review} initialTrack={track} initialLocale={locale}/>
