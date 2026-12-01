@@ -1,5 +1,5 @@
 # Roadmap y tareas
-Estado: MVP implementado, verificaciones finales y release en curso.
+Estado: MVP y capacidades de aprendizaje entregados en producción.
 
 ## Fase 0
 - [x] Inspeccionar repo, herramientas y metadatos GitHub/Vercel/Neon.
@@ -18,7 +18,7 @@ Cada etapa: propuesta OpenSpec, escenario/criterio, RED significativo, GREEN, re
 - [x] 1.5 Motor práctica común: filtros, randomización, preguntas single/multi, navegación, corrección y persistencia. AC04/05/07.
 - [x] 1.6 Motor examen: borrador, deadline, recarga, cierre, puntuación y omitidas. AC06/07.
 - [x] 1.7 Favoritos/repaso básico, historial, notas, dashboard/analytics métricas y filtros básicos. AC08/09.
-- [ ] 1.8 Verificar journeys E2E en dev/preview, revisar migración, privacidad, integrar Git Vercel y desplegar a proyecto existente autorizado. AC10.
+- [x] 1.8 Verificar journeys E2E en dev/preview, revisar migración, privacidad, integrar Git Vercel y desplegar a proyecto existente autorizado. AC10.
 
 ## Fase 2
 - [x] Filtros analytics por intervalo, módulo, track y modo, gráficos Recharts y muestras insuficientes.
@@ -34,4 +34,4 @@ Cada etapa: propuesta OpenSpec, escenario/criterio, RED significativo, GREEN, re
 - [x] Diseño de extensión futura: [AI_INTERVIEW_COACH.md](AI_INTERVIEW_COACH.md). Audio/IA no implementados por alcance del MVP.
 
 ## Dependencias abiertas
-Proyecto Vercel existente vinculado a GitHub. Migraciones probadas en development y aplicadas a production vacío. Catálogos privados sincronizados. Pendientes: publicación del código público sin secretos y smoke de la versión con acceso directo.
+Proyecto Vercel existente vinculado a GitHub. Migraciones probadas en development y aplicadas a production vacío. Catálogos privados sincronizados. Código publicado en main (implementación 64b891a), GitHub Actions verde, Vercel producción READY dpl_AFFwRCHPLJnE3zghRWn2p4pNDfnF. Smoke público en https://nico-study-hub.vercel.app: raíz → Dashboard sin login, AWS/Claude/Interviews/History/Analytics cargan, navegación móvil sin overflow. Catálogo producción: 3150 AWS, 120 Claude, 80 interviews, 15 mapas; 25 originales en Git. Tests locales: Vitest 7/7, Playwright 6/6 sobre development; CI sin secretos omite integraciones DB. OpenSpec archivado y specs consolidadas.

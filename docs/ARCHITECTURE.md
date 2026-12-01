@@ -1,11 +1,11 @@
 # Arquitectura propuesta
-Estado: implementado y verificado localmente; release en curso.
+Estado: implementado, desplegado y verificado en producción.
 
 ## Infraestructura verificada
-- GitHub nicovon24/nico-study-hub: remoto correcto, tamaño 0, público, sin refs remotas; main configurada. No publicar bancos, notas, identidad ni secretos. El propietario decidió mantenerlo público; no publicar material privado.
+- GitHub nicovon24/nico-study-hub: remoto correcto, público, main publicada. No publicar bancos, notas, identidad ni secretos. El propietario decidió mantenerlo público; no publicar material privado.
 - Vercel: proyecto existente prj_wkPVzjWK0vxtCXBAPXxtb9rwB2bt, Next.js, runtime configurado 26.x, URL pública nico-study-hub.vercel.app; protección Vercel existente preservada. CLI autenticada, proyecto vinculado al repositorio correcto, DATABASE_URL producción sensible verificada por metadatos.
 - Neon: misty-rain-69477194, aws-us-east-1, PostgreSQL 18, branch production (br-spring-pond-bc5tvvv8) ready/default, DB studyhub confirmada, rama development creada (br-curly-king-bcetzsd0); migraciones aplicadas primero en development y luego en production vacío.
-- Local: repo vacío; Git, gh, npm 11.17, Node 26.5, Vercel CLI, OpenSpec y playwright-cli disponibles. OpenSpec inicializado con skills globales. Seleccionar Node LTS compatible y alinear local/CI/Vercel en setup; fijar versiones y lockfile.
+- Local: repositorio implementado; Git, gh, npm 11.17, Node 26.5, Vercel CLI, OpenSpec y playwright-cli disponibles. OpenSpec inicializado con skills globales. Seleccionar Node LTS compatible y alinear local/CI/Vercel en setup; fijar versiones y lockfile.
 - Fuentes HTML encontradas en Downloads, no copiadas al repo. Notion accesible y consultado.
 - Gate: confirmar exclusión de material privado, integración Git de Vercel y entorno de desarrollo antes de incorporar datos o desplegar.
 

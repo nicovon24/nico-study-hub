@@ -1,5 +1,7 @@
 # Nico Study Hub
 
+**Producción: https://nico-study-hub.vercel.app**
+
 Plataforma personal de estudio: AWS, Claude y entrevistas. Next.js App Router, TypeScript, Tailwind, Prisma, Neon y Recharts. [Roadmap](docs/TASKS.md).
 
 ## Local

@@ -49,7 +49,7 @@ No se revisaron todos los subartículos ni se completó auditoría de cobertura:
 - AC07: guardar cada intento confirmado una sola vez por pregunta/sesión aun con reintento HTTP; repetir en nueva sesión crea otro intento.
 - AC08: favoritos persistentes; repaso incorrectas/favoritas selecciona únicamente elementos elegibles del usuario.
 - AC09: historial, notas y dashboard se recuperan en nueva sesión; con base vacía se ve estado vacío real; con datos de prueba coinciden las métricas calculadas a mano.
-- AC10: migraciones Prisma probadas en desarrollo Neon, tests y build verdes; ausencia de secretos y bancos privados en cliente/remoto público.
+- AC10: migraciones Prisma probadas en desarrollo Neon, tests y build verdes; ausencia de secretos y archivos fuente de bancos privados en Git público; el sitio sirve preguntas de estudio y mantiene historial aislado por navegador.
 
 ## Inventario final
 3.200 IDs legados (3.350 variantes), 45 sin distractores conservados como tarjetas; 25 preguntas originales adicionales. Total 3.225 IDs, 3.180 preguntas objetivas y 45 tarjetas. Las 150 variantes ES son históricas. Incluye 15 mapas, snippets y diagramas. El acceso directo por navegador reemplaza el login a pedido del propietario.
