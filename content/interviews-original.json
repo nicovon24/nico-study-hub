@@ -1,0 +1,1023 @@
+[
+  {
+    "id": "interviews:original-typescript-narrowing",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "JavaScript & TypeScript",
+      "fde": "JavaScript & TypeScript",
+      "backend": "JavaScript & TypeScript",
+      "fullstack": "JavaScript & TypeScript",
+      "ai": "JavaScript & TypeScript"
+    },
+    "topic": "JavaScript & TypeScript",
+    "subtopic": "Type guards",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "Which approach safely handles an unknown input before accessing its properties?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Check its runtime shape and narrow the type."
+      },
+      {
+        "id": "1",
+        "text": "Cast it to any immediately."
+      },
+      {
+        "id": "2",
+        "text": "Use a non-null assertion for all fields."
+      },
+      {
+        "id": "3",
+        "text": "Assume TypeScript validates external JSON."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "TypeScript's static checks do not validate external runtime values.",
+    "source": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+  },
+  {
+    "id": "interviews:original-event-loop-code",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "JavaScript & Node.js",
+      "fde": "JavaScript & Node.js",
+      "backend": "JavaScript & Node.js",
+      "fullstack": "JavaScript & Node.js",
+      "ai": "JavaScript & Node.js"
+    },
+    "topic": "JavaScript & Node.js",
+    "subtopic": "Event loop",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "In the following code, which output order is expected?",
+    "options": [
+      {
+        "id": "0",
+        "text": "A, D, C, B"
+      },
+      {
+        "id": "1",
+        "text": "A, B, C, D"
+      },
+      {
+        "id": "2",
+        "text": "A, C, D, B"
+      },
+      {
+        "id": "3",
+        "text": "D, A, C, B"
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Synchronous code finishes first; promise microtasks run before timer callbacks.",
+    "source": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick",
+    "codeSnippet": {
+      "language": "javascript",
+      "text": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');"
+    }
+  },
+  {
+    "id": "interviews:original-nest-boundaries",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Node.js & NestJS",
+      "fde": "Node.js & NestJS",
+      "backend": "Node.js & NestJS",
+      "fullstack": "Node.js & NestJS",
+      "ai": "Node.js & NestJS"
+    },
+    "topic": "Node.js & NestJS",
+    "subtopic": "Dependency injection",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "Where should a NestJS application put business rules that must be reusable from HTTP and background jobs?",
+    "options": [
+      {
+        "id": "0",
+        "text": "In an application service that receives dependencies through injection."
+      },
+      {
+        "id": "1",
+        "text": "Inside only an HTTP controller."
+      },
+      {
+        "id": "2",
+        "text": "In a global exception filter."
+      },
+      {
+        "id": "3",
+        "text": "In a serialization decorator."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Keep transport concerns separate from domain and application logic.",
+    "source": "https://docs.nestjs.com/providers"
+  },
+  {
+    "id": "interviews:original-next-server",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "React & Next.js",
+      "fde": "React & Next.js",
+      "fullstack": "React & Next.js"
+    },
+    "topic": "React & Next.js",
+    "subtopic": "Server Components",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A Next.js page displays personal study history. Where should it query PostgreSQL and enforce authorization?",
+    "options": [
+      {
+        "id": "0",
+        "text": "In server-only code after validating the authenticated user."
+      },
+      {
+        "id": "1",
+        "text": "In a Client Component using a public database URL."
+      },
+      {
+        "id": "2",
+        "text": "In the browser after hiding unauthorized sections with CSS."
+      },
+      {
+        "id": "3",
+        "text": "In the page metadata without checking the user."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Server-side ownership checks protect data before it reaches the browser.",
+    "source": "https://nextjs.org/docs/app/guides/authentication"
+  },
+  {
+    "id": "interviews:original-react-state",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "React & Next.js",
+      "fde": "React & Next.js",
+      "fullstack": "React & Next.js"
+    },
+    "topic": "React & Next.js",
+    "subtopic": "Derived state",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A list displays the count of selected items. What is the simplest reliable source of the count?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Derive it from the selected array during render."
+      },
+      {
+        "id": "1",
+        "text": "Store a second count updated by a timer."
+      },
+      {
+        "id": "2",
+        "text": "Use a global context for each individual count."
+      },
+      {
+        "id": "3",
+        "text": "Copy the list to new state every render."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Derived values avoid duplicated state becoming inconsistent.",
+    "source": "https://react.dev/learn/you-might-not-need-an-effect"
+  },
+  {
+    "id": "interviews:original-postgres-index",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Databases & SQL",
+      "fde": "Databases & SQL",
+      "backend": "Databases & SQL",
+      "fullstack": "Databases & SQL",
+      "ai": "Databases & SQL"
+    },
+    "topic": "Databases & SQL",
+    "subtopic": "Indexes",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A query filters by user_id and orders by created_at DESC. Which index should you investigate first?",
+    "options": [
+      {
+        "id": "0",
+        "text": "A composite B-tree on (user_id, created_at DESC)."
+      },
+      {
+        "id": "1",
+        "text": "A hash index on created_at alone."
+      },
+      {
+        "id": "2",
+        "text": "A composite index on an unrelated column."
+      },
+      {
+        "id": "3",
+        "text": "An index on every field regardless of queries."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Match the equality predicate and the requested order; validate with actual query plans.",
+    "source": "https://www.postgresql.org/docs/current/indexes-multicolumn.html"
+  },
+  {
+    "id": "interviews:original-mongo-schema",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "PostgreSQL & MongoDB",
+      "fde": "PostgreSQL & MongoDB",
+      "backend": "PostgreSQL & MongoDB",
+      "fullstack": "PostgreSQL & MongoDB",
+      "ai": "PostgreSQL & MongoDB"
+    },
+    "topic": "PostgreSQL & MongoDB",
+    "subtopic": "Document modeling",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A bounded list of addresses is always read together with its owning profile. Which MongoDB design is a reasonable starting point?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Embed the bounded addresses in the profile document."
+      },
+      {
+        "id": "1",
+        "text": "Split every address field into its own collection."
+      },
+      {
+        "id": "2",
+        "text": "Always duplicate all user documents across collections."
+      },
+      {
+        "id": "3",
+        "text": "Store a growing, unbounded history in the same profile document."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Embedding can suit bounded data read together; unbounded collections require separate modeling.",
+    "source": "https://www.mongodb.com/docs/manual/data-modeling/"
+  },
+  {
+    "id": "interviews:original-queue-idempotence",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Distributed Systems",
+      "fde": "Distributed Systems",
+      "backend": "Distributed Systems",
+      "fullstack": "Distributed Systems",
+      "ai": "Distributed Systems"
+    },
+    "topic": "Distributed Systems",
+    "subtopic": "Messaging",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A worker receives the same order event twice after a retry. Which design prevents duplicate side effects?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use a durable event identifier and atomically record completion with the business update."
+      },
+      {
+        "id": "1",
+        "text": "Assume the broker never redelivers."
+      },
+      {
+        "id": "2",
+        "text": "Use a random new identifier for each delivery."
+      },
+      {
+        "id": "3",
+        "text": "Disable retries for every error."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "At-least-once delivery requires idempotent processing, including crash recovery.",
+    "source": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html"
+  },
+  {
+    "id": "interviews:original-system-design-telemetry",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "System Design",
+      "fde": "System Design",
+      "backend": "System Design",
+      "fullstack": "System Design",
+      "ai": "System Design"
+    },
+    "topic": "System Design",
+    "subtopic": "IoT ingestion",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "In the diagram, which component best absorbs short bursts and decouples ingestion from database writes?",
+    "options": [
+      {
+        "id": "0",
+        "text": "The durable queue between the ingestion service and worker."
+      },
+      {
+        "id": "1",
+        "text": "The dashboard browser."
+      },
+      {
+        "id": "2",
+        "text": "The sensor's display."
+      },
+      {
+        "id": "3",
+        "text": "A direct synchronous database write from every device."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "A queue buffers bursts and allows workers to scale independently while preserving retry behavior.",
+    "source": "https://aws.amazon.com/sqs/",
+    "diagram": {
+      "nodes": [
+        "Sensor",
+        "Ingestion",
+        "Durable queue",
+        "Worker",
+        "Database"
+      ],
+      "alt": "Sensor sends to ingestion, then durable queue, then worker and database"
+    }
+  },
+  {
+    "id": "interviews:original-iot-offline",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "IoT",
+      "fde": "IoT",
+      "backend": "IoT",
+      "fullstack": "IoT",
+      "ai": "IoT"
+    },
+    "topic": "IoT",
+    "subtopic": "Offline telemetry",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A sensor loses connectivity for ten minutes. How should it resume without silently losing samples?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Buffer bounded local samples with timestamps and stable IDs, then retry with deduplication."
+      },
+      {
+        "id": "1",
+        "text": "Overwrite all samples with the newest value."
+      },
+      {
+        "id": "2",
+        "text": "Generate new timestamps upon reconnection."
+      },
+      {
+        "id": "3",
+        "text": "Block the device indefinitely until a server response."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Bounded buffering, original timestamps and idempotency preserve the meaning of delayed telemetry.",
+    "source": "https://docs.aws.amazon.com/iot/latest/developerguide/iot-device-shadows.html"
+  },
+  {
+    "id": "interviews:original-otel-trace",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Performance & Observability",
+      "fde": "Performance & Observability",
+      "backend": "Performance & Observability",
+      "fullstack": "Performance & Observability",
+      "ai": "Performance & Observability"
+    },
+    "topic": "Performance & Observability",
+    "subtopic": "Tracing",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A slow request passes through several services. What best helps identify the slow dependency?",
+    "options": [
+      {
+        "id": "0",
+        "text": "A distributed trace with correlated spans and durations."
+      },
+      {
+        "id": "1",
+        "text": "A single aggregate CPU percentage."
+      },
+      {
+        "id": "2",
+        "text": "A count of successful deployments."
+      },
+      {
+        "id": "3",
+        "text": "Increasing all timeouts without measurement."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Trace spans expose latency across service boundaries.",
+    "source": "https://opentelemetry.io/docs/concepts/signals/traces/"
+  },
+  {
+    "id": "interviews:original-testing-contract",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Testing & Debugging",
+      "fde": "Testing & Debugging",
+      "backend": "Testing & Debugging",
+      "fullstack": "Testing & Debugging",
+      "ai": "Testing & Debugging"
+    },
+    "topic": "Testing & Debugging",
+    "subtopic": "Contract tests",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A consumer depends on an API response shape. What test best detects a breaking schema change before deployment?",
+    "options": [
+      {
+        "id": "0",
+        "text": "A contract test that validates the agreed consumer-provider interface."
+      },
+      {
+        "id": "1",
+        "text": "A test that checks only the repository name."
+      },
+      {
+        "id": "2",
+        "text": "A screenshot of the API documentation."
+      },
+      {
+        "id": "3",
+        "text": "A unit test that mocks every field without asserting structure."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Contract tests protect the boundary independently of implementation details.",
+    "source": "https://docs.pact.io/"
+  },
+  {
+    "id": "interviews:original-docker-build",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "DevOps & Terraform",
+      "fde": "DevOps & Terraform",
+      "backend": "DevOps & Terraform",
+      "fullstack": "DevOps & Terraform",
+      "ai": "DevOps & Terraform"
+    },
+    "topic": "DevOps & Terraform",
+    "subtopic": "Docker",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "What is the main benefit of a multi-stage Docker build?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Keep build tools and intermediate artifacts out of the final runtime image."
+      },
+      {
+        "id": "1",
+        "text": "Automatically eliminate all vulnerabilities."
+      },
+      {
+        "id": "2",
+        "text": "Replace the need for tests."
+      },
+      {
+        "id": "3",
+        "text": "Allow credentials to be permanently embedded in the final image."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Separate build and runtime stages to reduce unnecessary dependencies and image size.",
+    "source": "https://docs.docker.com/build/building/multi-stage/"
+  },
+  {
+    "id": "interviews:original-k8s-probes",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "DevOps & Terraform",
+      "fde": "DevOps & Terraform",
+      "backend": "DevOps & Terraform",
+      "fullstack": "DevOps & Terraform",
+      "ai": "DevOps & Terraform"
+    },
+    "topic": "DevOps & Terraform",
+    "subtopic": "Kubernetes",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "Which probe controls whether a pod receives service traffic?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Readiness probe."
+      },
+      {
+        "id": "1",
+        "text": "Liveness probe only."
+      },
+      {
+        "id": "2",
+        "text": "The deployment revision."
+      },
+      {
+        "id": "3",
+        "text": "The image tag."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Readiness describes traffic eligibility; liveness determines whether a container should be restarted.",
+    "source": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/"
+  },
+  {
+    "id": "interviews:original-terraform-plan",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "DevOps & Terraform",
+      "fde": "DevOps & Terraform",
+      "backend": "DevOps & Terraform",
+      "fullstack": "DevOps & Terraform",
+      "ai": "DevOps & Terraform"
+    },
+    "topic": "DevOps & Terraform",
+    "subtopic": "Terraform / CI",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "What is a safer workflow for a proposed infrastructure change?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Review the generated plan, then apply the reviewed change with scoped credentials."
+      },
+      {
+        "id": "1",
+        "text": "Apply directly from every untrusted pull request."
+      },
+      {
+        "id": "2",
+        "text": "Delete state before every deployment."
+      },
+      {
+        "id": "3",
+        "text": "Share production credentials in the source repository."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Review planned effects and protect state and deployment credentials.",
+    "source": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  },
+  {
+    "id": "interviews:original-rag-retrieval",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "AI Engineering",
+      "fde": "AI Engineering",
+      "ai": "AI Engineering"
+    },
+    "topic": "AI Engineering",
+    "subtopic": "RAG & embeddings",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A support assistant gives an incorrect answer because the relevant document was never retrieved. What should you evaluate first?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Retrieval recall on a labeled query-document set."
+      },
+      {
+        "id": "1",
+        "text": "Only response grammar."
+      },
+      {
+        "id": "2",
+        "text": "Only the embedding model's parameter count."
+      },
+      {
+        "id": "3",
+        "text": "The number of UI buttons."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Diagnose retrieval independently of generation before changing the model.",
+    "source": "https://platform.openai.com/docs/guides/evaluation-best-practices"
+  },
+  {
+    "id": "interviews:original-evals",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "AI Engineering",
+      "fde": "AI Engineering",
+      "ai": "AI Engineering"
+    },
+    "topic": "AI Engineering",
+    "subtopic": "Evaluations",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "What makes a useful regression dataset for an AI assistant?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Representative real task categories with expected outcomes and documented failure cases."
+      },
+      {
+        "id": "1",
+        "text": "Only easy examples that already pass."
+      },
+      {
+        "id": "2",
+        "text": "Only random prompts without grading criteria."
+      },
+      {
+        "id": "3",
+        "text": "Only the latest model's generated answers treated as truth."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Stable evaluation cases help distinguish improvements from regressions.",
+    "source": "https://platform.openai.com/docs/guides/evaluation-best-practices"
+  },
+  {
+    "id": "interviews:original-mcp-permissions",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Agents & MCP",
+      "fde": "Agents & MCP",
+      "ai": "Agents & MCP"
+    },
+    "topic": "Agents & MCP",
+    "subtopic": "Tool calling",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "An assistant can query customer records via a tool. Where must tenant authorization be enforced?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Inside the tool's trusted server implementation for every request."
+      },
+      {
+        "id": "1",
+        "text": "Only in the model's system prompt."
+      },
+      {
+        "id": "2",
+        "text": "In the user's browser after retrieval."
+      },
+      {
+        "id": "3",
+        "text": "By trusting the tenant ID suggested by the language model."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Tool inputs are untrusted; authorization belongs at the server-side data boundary.",
+    "source": "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization"
+  },
+  {
+    "id": "interviews:original-langgraph-state",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Agents & MCP",
+      "fde": "Agents & MCP",
+      "ai": "Agents & MCP"
+    },
+    "topic": "Agents & MCP",
+    "subtopic": "LangGraph",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "An agent workflow must resume after a human approval. Which abstraction is most useful?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Explicit workflow state and checkpoints around the approval step."
+      },
+      {
+        "id": "1",
+        "text": "A larger prompt that remembers everything by itself."
+      },
+      {
+        "id": "2",
+        "text": "Unbounded recursive tool invocations."
+      },
+      {
+        "id": "3",
+        "text": "Restarting every side effect on resume."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Persisted state enables controlled resumption; side effects still require idempotency.",
+    "source": "https://docs.langchain.com/oss/python/langgraph/persistence"
+  },
+  {
+    "id": "interviews:original-langchain-structured",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Agents & MCP",
+      "fde": "Agents & MCP",
+      "ai": "Agents & MCP"
+    },
+    "topic": "Agents & MCP",
+    "subtopic": "LangChain",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A downstream service expects a typed object from a language model. What should the application do?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use structured output and validate the result against the expected schema."
+      },
+      {
+        "id": "1",
+        "text": "Parse any prose by splitting on spaces."
+      },
+      {
+        "id": "2",
+        "text": "Accept every output as a valid command."
+      },
+      {
+        "id": "3",
+        "text": "Disable schema checks to reduce latency."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Structured outputs make integration more reliable but do not replace validation.",
+    "source": "https://docs.langchain.com/oss/python/langchain/structured-output"
+  },
+  {
+    "id": "interviews:original-crewai-collaboration",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Agents & MCP",
+      "fde": "Agents & MCP",
+      "ai": "Agents & MCP"
+    },
+    "topic": "Agents & MCP",
+    "subtopic": "CrewAI",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "When is a multi-agent workflow worth considering instead of one agent?",
+    "options": [
+      {
+        "id": "0",
+        "text": "When distinct roles provide measurable value and coordination can be evaluated."
+      },
+      {
+        "id": "1",
+        "text": "For every task, regardless of cost."
+      },
+      {
+        "id": "2",
+        "text": "Whenever a prompt contains two sentences."
+      },
+      {
+        "id": "3",
+        "text": "When no measurable acceptance criteria exist."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Additional agents add coordination, latency and cost; use them when the workflow benefits.",
+    "source": "https://docs.crewai.com/"
+  },
+  {
+    "id": "interviews:original-fde-discovery",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "FDE & Customer Delivery",
+      "fde": "FDE & Customer Delivery",
+      "ai": "FDE & Customer Delivery"
+    },
+    "topic": "FDE & Customer Delivery",
+    "subtopic": "Requirements discovery",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A customer asks for an AI feature but cannot explain the current workflow. What should an FDE do first?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Clarify users, current bottlenecks, constraints and measurable success before proposing the solution."
+      },
+      {
+        "id": "1",
+        "text": "Commit to a model and deliver immediately."
+      },
+      {
+        "id": "2",
+        "text": "Promise an accuracy target without data."
+      },
+      {
+        "id": "3",
+        "text": "Copy a previous customer's architecture without checking context."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Requirements discovery reduces the risk of solving the wrong problem.",
+    "source": ""
+  },
+  {
+    "id": "interviews:original-defensive-auth",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Security & Authentication",
+      "fde": "Security & Authentication",
+      "backend": "Security & Authentication",
+      "fullstack": "Security & Authentication",
+      "ai": "Security & Authentication"
+    },
+    "topic": "Security & Authentication",
+    "subtopic": "Authorization",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "A user is authenticated and requests a private study session by ID. What must the API verify?",
+    "options": [
+      {
+        "id": "0",
+        "text": "The session belongs to the authenticated user before returning it."
+      },
+      {
+        "id": "1",
+        "text": "The ID has enough characters."
+      },
+      {
+        "id": "2",
+        "text": "The request came from a browser."
+      },
+      {
+        "id": "3",
+        "text": "The user's role is present in a client-side variable."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Authentication establishes identity; resource authorization controls access.",
+    "source": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+  },
+  {
+    "id": "interviews:original-behavioral",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Behavioral & English",
+      "fde": "Behavioral & English",
+      "backend": "Behavioral & English",
+      "fullstack": "Behavioral & English",
+      "ai": "Behavioral & English"
+    },
+    "topic": "Behavioral & English",
+    "subtopic": "STAR",
+    "difficulty": "medium",
+    "type": "single",
+    "text": "Which response structure best communicates a past engineering decision in an interview?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Situation, task, action and result, including the trade-off and verified outcome."
+      },
+      {
+        "id": "1",
+        "text": "A list of technologies without context."
+      },
+      {
+        "id": "2",
+        "text": "An unverified metric invented to impress the interviewer."
+      },
+      {
+        "id": "3",
+        "text": "Only the final architecture without describing your contribution."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "A concrete, truthful example makes the decision and impact understandable.",
+    "source": ""
+  },
+  {
+    "id": "interviews:original-backend-transaction",
+    "version": "1",
+    "locale": "en",
+    "module": "interviews",
+    "tracks": {
+      "general": "Backend Engineering",
+      "fde": "Backend Engineering",
+      "backend": "Backend Engineering",
+      "fullstack": "Backend Engineering",
+      "ai": "Backend Engineering"
+    },
+    "topic": "Backend Engineering",
+    "subtopic": "Transactions",
+    "difficulty": "hard",
+    "type": "single",
+    "text": "A service must update a balance and publish a notification reliably. What pattern avoids losing the event between a DB commit and publish?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Save an outbox event in the same database transaction, then deliver it asynchronously."
+      },
+      {
+        "id": "1",
+        "text": "Publish first and skip recovery if the database fails."
+      },
+      {
+        "id": "2",
+        "text": "Run the update and publication concurrently without tracking outcomes."
+      },
+      {
+        "id": "3",
+        "text": "Keep the event only in process memory."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "The transactional outbox couples durable state and event intent; delivery needs idempotency.",
+    "source": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html"
+  }
+]

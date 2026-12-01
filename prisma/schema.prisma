@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  PRACTICE
+  EXAM
+  REVIEW
+}
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  ABANDONED
+}
+
+enum Outcome {
+  CORRECT
+  INCORRECT
+  SKIPPED
+}
+
+model User {
+  id              String             @id @default(uuid())
+  provider        String
+  providerSubject String
+  timezone        String             @default("America/Argentina/Cordoba")
+  createdAt       DateTime           @default(now())
+  sessions        StudySession[]
+  attempts        QuestionAttempt[]
+  progress        QuestionProgress[]
+  bookmarks       Bookmark[]
+  @@unique([provider, providerSubject])
+}
+
+model StudySession {
+  id            String        @id @default(uuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  module        String
+  trackId       String
+  mode          Mode
+  status        SessionStatus @default(ACTIVE)
+  filters       Json
+  items         Json
+  startedAt     DateTime      @default(now())
+  deadlineAt    DateTime?
+  endedAt       DateTime?
+  activeSeconds Int           @default(0)
+  attempts      QuestionAttempt[]
+  @@unique([id, userId])
+  @@index([userId, startedAt])
+}
+
+model QuestionAttempt {
+  id                String       @id @default(uuid())
+  userId            String
+  user              User         @relation(fields: [userId], references: [id])
+  sessionId         String
+  session           StudySession @relation(fields: [sessionId, userId], references: [id, userId])
+  questionId        String
+  questionVersion   String
+  locale            String
+  module            String
+  trackId           String
+  topic             String
+  subtopic          String?
+  difficulty        String?
+  type              String
+  selectedOptionIds Json
+  outcome           Outcome
+  score             Int
+  responseSeconds   Int
+  answeredAt        DateTime     @default(now())
+  feedback          String
+  personalNotes     String?
+  snapshot          Json
+  @@unique([sessionId, questionId])
+  @@index([userId, answeredAt])
+  @@index([userId, questionId])
+  @@index([userId, module, topic])
+}
+
+model QuestionProgress {
+  userId             String
+  user               User      @relation(fields: [userId], references: [id])
+  questionId         String
+  attempts           Int
+  incorrectCount     Int
+  consecutiveCorrect Int
+  lastOutcome        Outcome
+  lastAttemptAt      DateTime
+  nextReviewAt       DateTime?
+  @@id([userId, questionId])
+  @@index([userId, nextReviewAt])
+}
+
+model Bookmark {
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  questionId String
+  createdAt  DateTime @default(now())
+  @@id([userId, questionId])
+}
+
+// Private deployment mirror of immutable, versioned JSON catalog artifacts.
+model CatalogArtifact {
+  key       String
+  digest    String
+  data      Json
+  createdAt DateTime @default(now())
+  @@id([key, digest])
+  @@index([key, createdAt])
+}

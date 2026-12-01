@@ -1,0 +1,27 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import type { Module, Question } from "./types";
+import { db } from "@/lib/db";
+import originals from "../../../content/interviews-original.json";
+import { tracks } from "./types";
+
+export async function readArtifact<T>(key: "aws"|"claude"|"interviews"|"aws-maps"): Promise<T[]> {
+  try {
+    const raw = await readFile(join(process.cwd(), "questions", key + ".json"), "utf8");
+    return JSON.parse(raw) as T[];
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+      if(!process.env.DATABASE_URL)return [];
+      const artifact=await db().catalogArtifact.findFirst({where:{key},orderBy:{createdAt:"desc"},select:{data:true}});
+      return (artifact?.data ?? []) as unknown as T[];
+    }
+    throw err;
+  }
+}
+
+export async function bankFor(module: Module): Promise<Question[]> {
+  if (!Object.hasOwn(tracks, module)) return [];
+  const legacy=await readArtifact<Question>(module);
+  return module==="interviews"?[...legacy.map(q=>({...q,source:"Apuntes de estudio (referencia privada)"})),...originals as Question[]]:legacy;
+}
