@@ -114,3 +114,6 @@ El cambio de puerto/origen genera almacenamiento independiente; exportar desde l
 
 ### Navegación V1.2.1
 El botón Anterior vuelve a la misión inmediatamente anterior de la campaña, restaurando su plano y resultado; el tutorial permite volver un paso. Next.js presenta un botón visible Volver al Dashboard. Claude queda oculto del selector de juego y del recorrido automático hasta que esté listo; sus datos locales previos se conservan, sin contabilizarlos en las misiones disponibles.
+
+### Continuidad V1.2.2
+Al volver a Architecture Game se restaura exactamente la última misión abierta, resuelta o en construcción, sin saltar al primer nivel pendiente. Cada campaña guarda además su última misión independiente. El selector marca las completadas y el encabezado muestra su contador; la exportación/importación conserva las nuevas referencias y las copias anteriores siguen siendo válidas. El encabezado externo usa los tokens y el botón secundario del Study Hub. Progreso local del navegador, sin cambios de Prisma/Neon.

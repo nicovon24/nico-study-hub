@@ -1,11 +1,20 @@
 "use client";
 import { useEffect } from "react";
 
-export function ThemeToggle() {
+function useStudyTheme() {
   useEffect(() => {
     const value = localStorage.getItem("study-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     document.documentElement.dataset.theme = value;
   }, []);
+}
+
+export function StudyThemeSync() {
+  useStudyTheme();
+  return null;
+}
+
+export function ThemeToggle() {
+  useStudyTheme();
   function toggle() {
     const next = document.documentElement.dataset.theme !== "dark";
     document.documentElement.dataset.theme = next ? "dark" : "light";

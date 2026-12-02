@@ -1,12 +1,24 @@
 /* Versioned, browser-local study progress. Never trust stored node IDs or results. */
 const LAB_ORDER=['tutorial',...(typeof AWS_ORDER!=='undefined'?AWS_ORDER:['aws']),...(typeof SYSTEM_ORDER!=='undefined'?SYSTEM_ORDER:['system'])];
-function emptyProgress(){return {completed:[],lastWorld:'tutorial',skipped:false,missions:{},drafts:{}};}
+function emptyProgress(){return {completed:[],lastWorld:'tutorial',lastByCampaign:{},skipped:false,missions:{},drafts:{}};}
+function progressCampaign(id){
+ return id==='aws'||/^aws-\d{2}$/.test(id)?'aws':id==='system'||/^sd-\d{2}$/.test(id)?'system':null;
+}
+function campaignMission(order,completed,last){
+ return order.includes(last)?last:order.find(id=>!completed.includes(id))||order[0];
+}
 function decodeProgress(raw,worlds,blueprints){
  const clean=emptyProgress();
  try{
   const data=JSON.parse(raw||'null');if(!data||data.version!==1)return clean;
   clean.lastWorld=Object.hasOwn(worlds,data.lastWorld)?data.lastWorld:'tutorial';
   clean.skipped=data.skipped===true;
+  for(const campaign of ['aws','system']){
+   const id=data.lastByCampaign?.[campaign];
+   if(typeof id==='string'&&Object.hasOwn(worlds,id)&&progressCampaign(id)===campaign)clean.lastByCampaign[campaign]=id;
+  }
+  const lastCampaign=progressCampaign(clean.lastWorld);
+  if(lastCampaign)clean.lastByCampaign[lastCampaign]=clean.lastWorld;
   const known=Object.keys(worlds);
   clean.completed=known.filter(k=>Array.isArray(data.completed)&&data.completed.includes(k));
   for(const key of known){
@@ -36,13 +48,12 @@ function mergeProgress(current,incoming){
  for(const id of incoming.completed){
   if(!current.completed.includes(id)&&incoming.missions[id])missions[id]=incoming.missions[id];
  }
- return {completed:[...new Set([...current.completed,...incoming.completed])],lastWorld:incoming.lastWorld,skipped:current.skipped||incoming.skipped,missions,drafts:{...incoming.drafts,...current.drafts}};
+ return {completed:[...new Set([...current.completed,...incoming.completed])],lastWorld:incoming.lastWorld,lastByCampaign:{...current.lastByCampaign,...incoming.lastByCampaign},skipped:current.skipped||incoming.skipped,missions,drafts:{...incoming.drafts,...current.drafts}};
 }
 function encodeProgress(data){return JSON.stringify({version:1,...data});}
 function resumeWorld(data){
- const latest=data.missions?.[data.lastWorld];
- if(data.lastWorld!=='tutorial'&&LAB_ORDER.includes(data.lastWorld)&&(!data.completed.includes(data.lastWorld)||latest?.validated===false||latest?.passed===false))return data.lastWorld;
+ if(data.lastWorld!=='tutorial'&&LAB_ORDER.includes(data.lastWorld))return data.lastWorld;
  if(!data.skipped&&!data.completed.includes('tutorial')&&data.lastWorld==='tutorial')return 'tutorial';
  return LAB_ORDER.slice(1).find(k=>!data.completed.includes(k))||(data.lastWorld==='tutorial'||!LAB_ORDER.includes(data.lastWorld)?LAB_ORDER[1]:data.lastWorld);
 }
-if(typeof module!=='undefined')module.exports={decodeProgress,resumeWorld,encodeProgress,mergeProgress};
+if(typeof module!=='undefined')module.exports={decodeProgress,resumeWorld,encodeProgress,mergeProgress,campaignMission,progressCampaign};

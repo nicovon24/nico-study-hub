@@ -21,8 +21,8 @@ const worldFamily=id=>isAws(id)?'aws':isSystem(id)?'system':id;
 const scenario=id=>AWS_MISSIONS[id]||SYSTEM_MISSIONS[id];
 const campaignOrder=id=>isAws(id)?AWS_ORDER:isSystem(id)?SYSTEM_ORDER:[];
 const previousMission=()=>{const order=campaignOrder(world);return order[order.indexOf(world)-1];};
-const firstSystem=()=>SYSTEM_ORDER.find(id=>!completed.has(id))||SYSTEM_ORDER[0];
-const firstAws=()=>AWS_ORDER.find(id=>!completed.has(id))||AWS_ORDER[0];
+const firstSystem=()=>campaignMission(SYSTEM_ORDER,[...completed],lastByCampaign.system);
+const firstAws=()=>campaignMission(AWS_ORDER,[...completed],lastByCampaign.aws);
 const family={client:'Entrada',compute:'Compute',balance:'Networking',data:'Database',cache:'Cache',tool:'Tool',model:'AI model',guard:'Control',queue:'Messaging'};
 const guideTitles=['Elegí el servicio EC2','Colocá EC2 en el espacio marcado','Validá tu primera arquitectura','¡Primera misión completada!'];
 const guideTexts=['EC2 ejecuta la aplicación. Seleccioná la carta y presioná Next.','Tocá el espacio Servidor o arrastrá EC2. La conexión HTTP(S) se activa sola.','La ruta ya está conectada. Presioná Validar solución para comprobarla.','Construiste y validaste tu primera solución.'];
@@ -31,12 +31,13 @@ const wiring=()=>blueprints[world].wiring;
 function syncEdges(){edges=blueprintEdges(world,nodes,wiring(),slots()).active;}
 let initialProgress;
 try{initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);}catch{initialProgress=emptyProgress();}
-const drafts=initialProgress.drafts,saved=initialProgress.missions,completed=new Set(initialProgress.completed);
+const drafts=initialProgress.drafts,saved=initialProgress.missions,completed=new Set(initialProgress.completed),lastByCampaign=initialProgress.lastByCampaign;
 let skipped=initialProgress.skipped;
 function snapshotMission(){saved[world]={nodes:nodes.map(n=>({...n})),phase,validated:result!==null&&!running,passed:result===true&&!running,showFailure:failed!==null,hand:world==='tutorial'?hand:null};}
 function saveProgress(){
  snapshotMission();
- try{localStorage.setItem(LAB_STORAGE,encodeProgress({completed:[...completed],lastWorld:world,skipped,missions:saved,drafts}));$('saveStatus').textContent='Avance guardado';}
+ const campaign=progressCampaign(world);if(campaign)lastByCampaign[campaign]=world;
+ try{localStorage.setItem(LAB_STORAGE,encodeProgress({completed:[...completed],lastWorld:world,lastByCampaign,skipped,missions:saved,drafts}));$('saveStatus').textContent='Avance guardado';}
  catch{$('saveStatus').textContent='Avance solo en esta visita';}
 }
 function restoreMission(key){
@@ -257,6 +258,9 @@ function render(){
  $('redStage').className='red-stage '+(running?'alert':result===true?'success':result===false?'alert':'');
  $('redState').textContent=running?'SIMULACIÓN · EN VUELO':result===true?'ÉXITO · MISIÓN RESUELTA':result===false?'ALERTA · REVISAR':'INSPECTOR · LISTO';
  $('hint').textContent=hintLevel===1?'Mostrar servicio recomendado':'Pedir pista';
+ const order=campaignOrder(world),count=order.filter(id=>completed.has(id)).length;
+ $('campaignProgress').textContent=order.length?count+' / '+order.length+' completadas':'';
+ $('campaignProgress').classList.toggle('hidden',!order.length);
  $('completionCount').textContent=isAws(world)?AWS_ORDER.filter(id=>completed.has(id)).length+' / 30 AWS completadas':isSystem(world)?SYSTEM_ORDER.filter(id=>completed.has(id)).length+' / 60 System Design completadas':LAB_ORDER.filter(id=>completed.has(id)).length+' / '+LAB_ORDER.length+' completadas'+(skipped&&!completed.has('tutorial')?' · Tutorial omitido':'');
  document.querySelectorAll('button[data-world]').forEach(b=>b.classList.toggle('mission-done',(b.dataset.world==='aws'?AWS_ORDER.every(id=>completed.has(id)):b.dataset.world==='system'?SYSTEM_ORDER.every(id=>completed.has(id)):completed.has(b.dataset.world))));
  $('awsPicker').innerHTML=AWS_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+AWS_ORDER.slice(i*5,i*5+5).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*5+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');$('systemPicker').innerHTML=SYSTEM_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+SYSTEM_ORDER.slice(i*6,i*6+6).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*6+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');renderGuide();redraw();renderSlotMenu();$('events').innerHTML=logs.slice(-4).map((s,i)=>'<div class="event"><time>'+String(Math.max(1,logs.length-Math.min(4,logs.length)+i+1)).padStart(2,'0')+'</time><strong>'+s+'</strong></div>').join('');
@@ -304,7 +308,7 @@ $('previousStep').onclick=()=>{if(world==='tutorial'&&phase>1&&!running){phase--
 $('nextMission').onclick=nextStep;$('reset').onclick=reset;$('simulate').onclick=simulate;
 $('exportProgress').onclick=()=>{
  saveProgress();
- const blob=new Blob([encodeProgress({completed:[...completed],lastWorld:world,skipped,missions:saved,drafts})],{type:'application/json'});
+ const blob=new Blob([encodeProgress({completed:[...completed],lastWorld:world,lastByCampaign,skipped,missions:saved,drafts})],{type:'application/json'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='red-bird-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  $('backupStatus').textContent='Avance exportado. El archivo puede contener tus borradores privados.';
 };

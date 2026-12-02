@@ -44,3 +44,39 @@ test("Next.js serves the two architecture campaigns and preserves local progress
   await expect.poll(async()=>lab.locator("#canvas").evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThan(50);
   expect(errors).toEqual([]);
 });
+
+test("reopening from Dashboard restores the exact solved level and each campaign's last level", async ({page}) => {
+  await page.goto("/architecture-game");
+  const lab=page.frameLocator('iframe[title^="Red Bird Lab"]');
+  await lab.locator("#skipTutorial").click();
+  await lab.locator("#awsPicker").selectOption("aws-04");
+  for(const [kind,id] of [["alb","1"],["ec2","2"],["rds","3"]]){
+    await lab.locator(`[data-card="${kind}"]`).click();
+    await lab.locator(`[data-slot="${id}"]`).click();
+  }
+  await lab.locator("#simulate").click();
+  await expect(lab.locator("#boardStatus")).toHaveText("Misión resuelta");
+  await expect(lab.locator("#campaignProgress")).toHaveText("1 / 30 completadas");
+  await page.getByRole("link",{name:"Volver a Nico Study Hub"}).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.getByRole("navigation",{name:"Navegación principal"}).getByRole("link",{name:"Architecture Game"}).click();
+  await expect(lab.locator("#awsPicker")).toHaveValue("aws-04");
+  await expect(lab.locator("#boardStatus")).toHaveText("Misión resuelta");
+  await expect(lab.locator('#awsPicker option[value="aws-04"]')).toContainText("✓");
+  await expect(lab.locator('[data-slot="2"]')).toContainText("EC2");
+  await lab.locator('button[data-world="system"]').click();
+  await lab.locator("#systemPicker").selectOption("sd-04");
+  await lab.locator('[data-card="rest"]').click();
+  await lab.locator('[data-slot="1"]').click();
+  await lab.locator('button[data-world="aws"]').click();
+  await expect(lab.locator("#awsPicker")).toHaveValue("aws-04");
+  await lab.locator('button[data-world="system"]').click();
+  await expect(lab.locator("#systemPicker")).toHaveValue("sd-04");
+  await page.reload();
+  await expect(lab.locator("#systemPicker")).toHaveValue("sd-04");
+  await expect(lab.locator('[data-slot="1"]')).toHaveClass(/occupied/);
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.getByRole("link",{name:"Volver a Nico Study Hub"})).toBeVisible();
+  await expect(lab.locator("#canvas")).toBeVisible();
+  await expect(lab.locator("#cards")).toBeVisible();
+});

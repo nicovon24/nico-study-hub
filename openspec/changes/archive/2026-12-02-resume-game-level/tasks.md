@@ -1,0 +1,3 @@
+- [x] Resume exact last mission and preserve completion and campaign pointers.
+- [x] Normalize the surrounding Study Hub header.
+- [x] Verify reopen from Dashboard, reload, switching campaigns, and responsive UI.

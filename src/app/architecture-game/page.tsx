@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { StudyThemeSync } from "@/components/theme";
 
 export const metadata: Metadata = {
   title: "Red Bird Lab | Nico Study Hub",
@@ -9,9 +10,16 @@ export const metadata: Metadata = {
 export default function ArchitectureGamePage() {
   return (
     <main className="architecture-game">
+      <StudyThemeSync/>
       <header className="architecture-game-bar">
-        <Link href="/dashboard" aria-label="Volver a Nico Study Hub">← Volver al Dashboard</Link>
-        <span>Architecture Game · 90 misiones</span>
+        <div className="architecture-game-heading">
+          <Link className="secondary architecture-game-back" href="/dashboard" aria-label="Volver a Nico Study Hub">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg>
+            <span>Dashboard</span>
+          </Link>
+          <div className="architecture-game-title"><h1>Architecture Game</h1><p>Red Bird Lab</p></div>
+        </div>
+        <span className="architecture-game-total">90 misiones</span>
       </header>
       <iframe
         className="architecture-game-frame"

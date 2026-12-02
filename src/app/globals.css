@@ -118,9 +118,14 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
 @media(max-height:550px){ .quiz-exam .quiz-content{padding:10px 14px;gap:7px;} .quiz-exam .option{min-height:44px;padding:8px 10px;} .quiz-exam .quiz-footer{padding:5px 8px;} }
 
 /* Full-viewport study lab; its game styles remain isolated from the quiz UI. */
-.architecture-game { height:100dvh; display:flex; flex-direction:column; overflow:hidden; background:#0d1726; color:#e7eef8; }
-.architecture-game-bar { min-height:36px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:4px 14px; gap:8px; font-size:12px; background:#142238; border-bottom:1px solid #30485e; }
-.architecture-game-bar a { font-weight:700; display:inline-flex; align-items:center; min-height:36px; padding:4px 10px; border:1px solid #405b74; border-radius:7px; background:#20354d; white-space:nowrap; }
-.architecture-game-bar a:hover { color:#f8c46b; }
-.architecture-game-bar span { color:#a9bdd1; text-align:right; }
+.architecture-game { height:100dvh; display:flex; flex-direction:column; overflow:hidden; background:var(--bg); color:var(--text); }
+.architecture-game-bar { flex:none; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:5px 16px; background:var(--surface); border-bottom:1px solid var(--border); }
+.architecture-game-heading { display:flex; align-items:center; gap:14px; min-width:0; }
+.architecture-game-back { min-height:40px; padding:6px 10px; flex:none; font-size:.82rem; }
+.architecture-game-title { min-width:0; padding-left:14px; border-left:1px solid var(--border); }
+.architecture-game-title h1 { font-size:.95rem; font-weight:750; line-height:1.25; letter-spacing:-.02em; }
+.architecture-game-title p { font-size:.72rem; color:var(--muted); line-height:1.3; }
+.architecture-game-total { color:var(--muted); font-size:.78rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+@media(max-width:480px){ .architecture-game-bar{padding:5px 10px;gap:8px}.architecture-game-heading{gap:9px}.architecture-game-title{padding-left:9px}.architecture-game-title h1{font-size:.84rem}.architecture-game-title p{display:none}.architecture-game-total{font-size:.7rem}.architecture-game-back{min-height:40px;padding:5px 8px;font-size:.75rem} }
+@media(max-width:350px){.architecture-game-total{display:none}}
 .architecture-game-frame { border:0; display:block; width:100%; flex:1; min-height:0; background:#0d1726; }
