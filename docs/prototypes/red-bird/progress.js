@@ -1,6 +1,8 @@
 /* Versioned, browser-local study progress. Never trust stored node IDs or results. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const progressLibrary=typeof module!=='undefined'?require('./library-rules.js'):{decodeLibrary};
 const LAB_ORDER=['tutorial',...(typeof AWS_ORDER!=='undefined'?AWS_ORDER:['aws']),...(typeof SYSTEM_ORDER!=='undefined'?SYSTEM_ORDER:['system'])];
-function emptyProgress(){return {completed:[],lastWorld:'tutorial',lastByCampaign:{},skipped:false,missions:{},drafts:{}};}
+function emptyProgress(){return {completed:[],lastWorld:'tutorial',lastByCampaign:{},skipped:false,missions:{},drafts:{},favorites:[],architectures:[]};}
 function progressCampaign(id){
  return id==='aws'||/^aws-\d{2}$/.test(id)?'aws':id==='system'||/^sd-\d{2}$/.test(id)?'system':null;
 }
@@ -40,6 +42,7 @@ function decodeProgress(raw,worlds,blueprints){
    if(typeof data.drafts?.[key]==='string')clean.drafts[key]=data.drafts[key].slice(0,20000);
   }
   clean.completed=clean.completed.filter(k=>Object.hasOwn(clean.missions,k));
+  Object.assign(clean,progressLibrary.decodeLibrary(data,worlds,blueprints));
  }catch{return emptyProgress();}
  return clean;
 }
@@ -49,7 +52,7 @@ function mergeProgress(current,incoming){
  for(const id of incoming.completed){
   if(!current.completed.includes(id)&&incoming.missions[id])missions[id]=incoming.missions[id];
  }
- return {completed:[...new Set([...current.completed,...incoming.completed])],lastWorld:incoming.lastWorld,lastByCampaign:{...current.lastByCampaign,...incoming.lastByCampaign},skipped:current.skipped||incoming.skipped,missions,drafts:{...incoming.drafts,...current.drafts}};
+ return {completed:[...new Set([...current.completed,...incoming.completed])],lastWorld:incoming.lastWorld,lastByCampaign:{...current.lastByCampaign,...incoming.lastByCampaign},skipped:current.skipped||incoming.skipped,missions,favorites:[...new Set([...(incoming.favorites||[]),...(current.favorites||[])])],architectures:[...new Map([...(incoming.architectures||[]),...(current.architectures||[])].map(a=>[a.id,a])).values()],drafts:{...incoming.drafts,...current.drafts}};
 }
 function encodeProgress(data){return JSON.stringify({version:1,...data});}
 function resumeWorld(data){

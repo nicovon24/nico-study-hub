@@ -129,3 +129,6 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
 @media(max-width:480px){ .architecture-game-bar{padding:5px 10px;gap:8px}.architecture-game-heading{gap:9px}.architecture-game-title{padding-left:9px}.architecture-game-title h1{font-size:.84rem}.architecture-game-title p{display:none}.architecture-game-total{font-size:.7rem}.architecture-game-back{min-height:40px;padding:5px 8px;font-size:.75rem} }
 @media(max-width:350px){.architecture-game-total{display:none}}
 .architecture-game-frame { border:0; display:block; width:100%; flex:1; min-height:0; background:#0d1726; }
+
+.account-page{display:grid;place-items:start center;min-height:100dvh;padding:clamp(16px,6vw,64px)}.account-page>.card{width:min(100%,600px)}.account-link{font-size:.82rem;white-space:nowrap}.architecture-account{display:flex;align-items:center;gap:10px}.architecture-account .account-link{min-height:36px;padding:5px 10px}.account-import-status{color:var(--muted);font-size:.9rem}
+@media(max-width:600px){.architecture-account .architecture-game-total{display:none}.architecture-account .account-link{font-size:.68rem;padding:5px 7px}.architecture-game-title h1{font-size:.75rem}.architecture-game-heading{gap:5px}.architecture-game-title{padding-left:6px}}

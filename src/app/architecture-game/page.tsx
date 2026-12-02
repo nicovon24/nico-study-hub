@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AccountLink } from "@/components/account-link";
 import { StudyThemeSync } from "@/components/theme";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function ArchitectureGamePage() {
           </Link>
           <div className="architecture-game-title"><h1>Architecture Game</h1><p>Red Bird Lab</p></div>
         </div>
-        <span className="architecture-game-total">120 misiones</span>
+        <div className="architecture-account"><span className="architecture-game-total">120 misiones</span><AccountLink/></div>
       </header>
       <iframe
         className="architecture-game-frame"

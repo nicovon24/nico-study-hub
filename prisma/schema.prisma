@@ -35,6 +35,13 @@ model User {
   attempts        QuestionAttempt[]
   progress        QuestionProgress[]
   bookmarks       Bookmark[]
+  gameProfile     GameProfile?
+  gameProgress    GameProgress[]
+  gameAttempts    GameAttempt[]
+  gameBookmarks   GameBookmark[]
+  savedArchitectures SavedArchitecture[]
+  importedBrowser BrowserImport? @relation("ImportedBrowser")
+  receivedImports BrowserImport[] @relation("ImportDestination")
   @@unique([provider, providerSubject])
 }
 
@@ -116,4 +123,69 @@ model CatalogArtifact {
   createdAt DateTime @default(now())
   @@id([key, digest])
   @@index([key, createdAt])
+}
+
+model GameProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id])
+  lastMission String @default("tutorial")
+  lastByCampaign Json @default("{}")
+  skipped Boolean @default(false)
+  revision Int @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model GameProgress {
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  missionId String
+  state Json
+  draft String @default("")
+  revision Int @default(1)
+  completedAt DateTime?
+  importedCompletion Boolean @default(false)
+  updatedAt DateTime @updatedAt
+  @@id([userId, missionId])
+}
+
+model GameAttempt {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  missionId String
+  requestId String
+  version String
+  nodes Json
+  eventIndex Int
+  passed Boolean
+  result Json
+  createdAt DateTime @default(now())
+  @@unique([userId, requestId])
+  @@index([userId, missionId, createdAt])
+}
+model GameBookmark {
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  missionId String
+  createdAt DateTime @default(now())
+  @@id([userId, missionId])
+}
+model SavedArchitecture {
+  id String
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  missionId String
+  version String
+  name String
+  nodes Json
+  createdAt DateTime @default(now())
+  @@id([userId, id])
+  @@index([userId, createdAt])
+}
+model BrowserImport {
+  sourceUserId String @id
+  source User @relation("ImportedBrowser",fields:[sourceUserId],references:[id])
+  destinationUserId String
+  destination User @relation("ImportDestination",fields:[destinationUserId],references:[id])
+  createdAt DateTime @default(now())
 }
