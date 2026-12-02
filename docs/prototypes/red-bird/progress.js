@@ -33,7 +33,8 @@ function decodeProgress(raw,worlds,blueprints){
     if(valid&&used.has(0)&&total<=worlds[key].budget){
      const placed=nodes.some(n=>n.id===1&&n.kind==='app');
      const phase=key==='tutorial'?(placed&&mission.phase===3?3:mission.phase===2?2:1):1;
-     clean.missions[key]={nodes,phase,validated:mission.validated===true,passed:mission.passed===true,showFailure:mission.showFailure===true,hand:key==='tutorial'&&phase<=2&&mission.hand==='app'?'app':null};
+     const eventCursor=Number.isInteger(mission.eventCursor)?Math.max(0,Math.min(worlds[key].events?.length||0,mission.eventCursor)):0;
+     clean.missions[key]={nodes,phase,eventCursor,validated:mission.validated===true,passed:mission.passed===true,showFailure:mission.showFailure===true,hand:key==='tutorial'&&phase<=2&&mission.hand==='app'?'app':null};
     }
    }
    if(typeof data.drafts?.[key]==='string')clean.drafts[key]=data.drafts[key].slice(0,20000);

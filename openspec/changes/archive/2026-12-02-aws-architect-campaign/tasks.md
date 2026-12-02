@@ -1,0 +1,3 @@
+- [x] Add advanced scenario engine, 30 authored missions, difficulty/mode and zoned diagram data.
+- [x] Integrate event progression, repair/compare/optimization and saved progress into the game.
+- [x] Verify all 60 AWS solutions and negative/alternative cases, browser responsive flows and Next.js integration.

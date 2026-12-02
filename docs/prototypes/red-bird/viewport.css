@@ -394,3 +394,103 @@ html[data-mode=play][data-aws-campaign=true] .canvas .slot.occupied .model{max-h
 .mission-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;min-width:0}
 .campaign-progress{font-size:10px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-height:700px){html[data-mode=play] .mission-meta .campaign-progress{font-size:10px}}
+
+/* Architecture tracks distinguish physical/administrative boundaries; cards stay interactive above them. */
+#architectureZones{position:absolute;inset:0;pointer-events:none;z-index:1}
+.architecture-zone{position:absolute;border:1px dashed color-mix(in srgb,var(--cyan) 54%,transparent);border-radius:7px;background:color-mix(in srgb,var(--cyan) 5%,transparent)}
+.architecture-zone span{position:absolute;top:3px;left:6px;font-size:10px;line-height:1.1;font-weight:750;color:var(--muted);background:var(--panel);padding:2px 4px;border-radius:3px;max-width:calc(100% - 10px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone-az,.zone-region{border-style:solid;border-color:color-mix(in srgb,var(--cyan) 62%,transparent)}
+.zone-hybrid{border-color:color-mix(in srgb,var(--gold) 65%,transparent);background:color-mix(in srgb,var(--gold) 5%,transparent)}
+.zone-identity{border-color:color-mix(in srgb,var(--green) 60%,transparent)}
+.zone-pipeline{border-style:solid;border-color:color-mix(in srgb,var(--cyan) 50%,transparent)}
+.zone-cost{border-color:color-mix(in srgb,var(--gold) 65%,transparent)}
+.zoned-board .zone{display:none}
+.zoned-board .terrain-label{display:none}
+html[data-mode=play][data-advanced=true] .canvas .slot{width:min(var(--aws-slot-width),108px);max-height:var(--scenario-slot-height);min-height:0}
+html[data-mode=play][data-advanced=true] .canvas .slot .plus{width:20px;height:20px;font-size:16px}
+html[data-mode=play][data-advanced=true] .canvas .slot strong{font-size:clamp(9px,1vw,12px);line-height:1.08}
+.event-sequence{display:flex;gap:5px;padding:5px 8px;background:var(--panel2);border-bottom:1px solid var(--line);flex:none;min-width:0}
+.event-step{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+.event-step>span:last-child{min-width:0}
+.event-step strong,.event-step small{display:block;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.event-step small{font-size:10px;margin-top:2px}
+.event-number{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid var(--line);border-radius:50%;font-size:11px;font-weight:800}
+.event-step.current{border-color:var(--gold);color:var(--gold)}
+.event-step.passed{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,var(--line))}
+.event-step.rejected{color:var(--red);border-color:var(--red)}
+@media(max-width:760px){
+ .architecture-zone span{font-size:9px;top:1px;left:3px;padding:1px 3px}
+ .event-sequence{padding:4px;gap:3px}
+ .event-step{padding:4px 3px;gap:3px}.event-step strong{font-size:10px}.event-step small{font-size:9px}
+ .event-number{width:17px;height:17px;font-size:9px}
+ html[data-mode=play][data-advanced=true] .canvas .slot{max-height:var(--scenario-slot-height);overflow:hidden}
+ html[data-mode=play][data-advanced=true] .canvas .slot .tile-top{display:none}
+ html[data-mode=play][data-advanced=true] .canvas .slot .model{max-height:38%;width:auto}
+ html[data-mode=play][data-advanced=true] .canvas .slot small{display:none}
+ html[data-mode=play][data-advanced=true] .canvas .slot strong{font-size:9px}
+}
+/* Compact tokens on narrow screens keep their full title readable above the 3D terrain. */
+@media(max-width:620px){
+ html[data-mode=play][data-advanced=true] .canvas .slot{padding:3px 2px;min-height:0}
+ html[data-mode=play][data-advanced=true] .canvas.scene .slot.occupied{background:var(--panel);border:1px solid var(--tone);border-radius:6px;gap:1px;box-shadow:none}
+ html[data-mode=play][data-advanced=true] .canvas.scene .slot.occupied .model{display:none}
+ html[data-mode=play][data-advanced=true] .canvas.scene .slot.occupied strong{font-size:9px;line-height:1.1;overflow-wrap:anywhere;white-space:normal;background:transparent}
+ html[data-mode=play][data-advanced=true] .canvas .slot.source{width:12%;max-width:12%}
+ html[data-mode=play][data-advanced=true] .canvas .slot .port{display:none}
+ html[data-mode=play][data-advanced=true] .canvas .slot.empty .plus{width:17px;height:17px;font-size:13px}
+ html[data-mode=play][data-advanced=true] .canvas .slot.empty small{display:none}
+}
+.zone-region{border-width:2px;background:color-mix(in srgb,var(--cyan) 8%,transparent)}
+.zone-pipeline{border-radius:3px}
+.zone-identity{background:color-mix(in srgb,var(--green) 6%,transparent)}
+.zone-containers{border-color:color-mix(in srgb,var(--gold) 48%,transparent);background:color-mix(in srgb,var(--gold) 5%,transparent)}
+.edges .control-edge{stroke:var(--muted);stroke-width:2;stroke-dasharray:5 5;opacity:.85}
+@media(max-width:620px){
+ html[data-mode=play][data-advanced=true] .canvas.scene .slot.occupied strong{margin:0;padding:0;max-width:100%;width:100%;font-size:10px}
+ html[data-mode=play][data-advanced=true] .canvas.scene .slot.occupied::after{right:2px;bottom:1px;font-size:10px}
+}
+/* Dense missions keep a usable board on short phones: compact controls, never hide cards. */
+@media(max-width:420px) and (max-height:660px){
+ html[data-mode=play][data-advanced=true] .top{height:42px;padding:3px 7px}
+ html[data-mode=play][data-advanced=true] main{padding:5px;gap:5px}
+ html[data-mode=play][data-advanced=true] .mission{gap:3px 6px}
+ html[data-mode=play][data-advanced=true] .mission-meta{display:none}
+ html[data-mode=play][data-advanced=true] .mission h1{font-size:16px}
+ html[data-mode=play][data-advanced=true] .aws-picker,html[data-mode=play][data-advanced=true] .mode-picker{min-height:29px}
+ html[data-mode=play][data-advanced=true] .board-head{padding:4px;gap:4px}
+ html[data-mode=play][data-advanced=true] .board-head h2,html[data-mode=play][data-advanced=true] .board-head #labProgress,html[data-mode=play][data-advanced=true] .board-head #rotateView{display:none}
+ html[data-mode=play][data-advanced=true] .board-head .status{margin-left:0}
+ html[data-mode=play][data-advanced=true] .board-head .camera button{font-size:10px;padding:3px 6px;min-height:28px}
+ html[data-mode=play][data-advanced=true] .board-head .energy{margin-left:auto;font-size:10px}
+ html[data-mode=play][data-advanced=true] .board-head .energy .meter{display:none}
+ html[data-mode=play][data-advanced=true] .event-step{flex:0 0 24px;justify-content:center;padding:3px}
+ html[data-mode=play][data-advanced=true] .event-step.current,html[data-mode=play][data-advanced=true] .event-step.rejected{flex:1;justify-content:flex-start}
+ html[data-mode=play][data-advanced=true] .event-step:not(.current):not(.rejected)>span:last-child,html[data-mode=play][data-advanced=true] .event-step small{display:none}
+ html[data-mode=play][data-advanced=true] .event-sequence{padding:3px}
+ html[data-mode=play][data-advanced=true] .board-foot #instruction{display:none}
+ html[data-mode=play][data-advanced=true] .board-foot .action-status{max-height:28px;overflow:auto}
+ html[data-mode=play][data-advanced=true] .deck{padding:4px 5px}
+ html[data-mode=play][data-advanced=true] .deck .card{height:72px;min-height:72px}
+ html[data-mode=play][data-advanced=true] .deck .card .card-top{height:24px}
+ html[data-mode=play][data-advanced=true] .deck .card strong{font-size:10px}
+ html[data-mode=play][data-advanced=true] .canvas .slot.occupied strong{font-size:9px}
+}
+@media(max-width:620px){html[data-mode=play][data-advanced=true] .canvas .slot.occupied::after{display:none}}
+.zoned-board.compact-zones .slot.occupied{background:var(--panel);border:1px solid var(--tone);border-radius:5px;padding:2px;gap:1px;box-shadow:none}
+.zoned-board.compact-zones .slot.occupied .model,.zoned-board.compact-zones .slot.occupied .tile-top,.zoned-board.compact-zones .slot.occupied small,.zoned-board.compact-zones .slot.occupied::after{display:none}
+.zoned-board.compact-zones .slot.occupied strong{font-size:10px;white-space:normal;margin:0;padding:0;line-height:1.1;background:transparent}
+.zoned-board.compact-zones .edge-label{display:none}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){
+ html[data-mode=play][data-advanced=true] .board-head{padding:4px;gap:4px;flex-wrap:nowrap}
+ html[data-mode=play][data-advanced=true] .board-head #labProgress,html[data-mode=play][data-advanced=true] .board-head #rotateView,html[data-mode=play][data-advanced=true] .board-head .energy .meter{display:none}
+ html[data-mode=play][data-advanced=true] .board-head .status,html[data-mode=play][data-advanced=true] .board-head .info-open{white-space:nowrap}
+ html[data-mode=play][data-advanced=true] .board-head .status{font-size:10px}
+ html[data-mode=play][data-advanced=true] .board-head .info-open,html[data-mode=play][data-advanced=true] .board-head .quick-hint,html[data-mode=play][data-advanced=true] .board-head .camera button{min-height:28px;font-size:10px;padding:3px 6px}
+ html[data-mode=play][data-advanced=true] .board-head .energy{white-space:nowrap;font-size:11px}
+ html[data-mode=play][data-advanced=true] .event-sequence{padding:3px;gap:3px}
+ html[data-mode=play][data-advanced=true] .event-step{padding:3px;gap:4px}
+ html[data-mode=play][data-advanced=true] .event-step small{display:none}
+ html[data-mode=play][data-advanced=true] .deck-title h2{font-size:11px}
+ html[data-mode=play][data-advanced=true] .deck .card{height:68px;min-height:68px}
+ html[data-mode=play][data-advanced=true] .deck .card .card-top{height:24px}
+}

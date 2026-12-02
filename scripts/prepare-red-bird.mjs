@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const source=resolve(root,'docs/prototypes/red-bird');
 const target=resolve(root,'public/architecture-game/lab');
-const files=['index.html','cards.css','scene.css','viewport.css','models.js','scenario-rules.js','aws-campaign.js','system-campaign.js','slots.js','progress.js','game.js','world3d.js'];
+const files=['index.html','cards.css','scene.css','viewport.css','models.js','scenario-rules.js','advanced-aws.js','aws-campaign.js','system-campaign.js','slots.js','progress.js','game.js','world3d.js'];
 const vendor=resolve(target,'vendor/three');
 await mkdir(vendor,{recursive:true});
 await Promise.all(files.filter(name=>name!=='world3d.js').map(name=>copyFile(resolve(source,name),resolve(target,name))));

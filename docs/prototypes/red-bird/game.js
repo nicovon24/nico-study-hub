@@ -1,5 +1,5 @@
 /* Controller for the standalone, deterministic educational simulator. */
-let world='tutorial',mode='play',nodes=[],edges=[],selected=null,hand=null,failed=null,result=null,logs=[],running=false,timer,phase=1,pending=null,simulation=null;
+let world='tutorial',mode='play',nodes=[],edges=[],selected=null,hand=null,failed=null,result=null,logs=[],running=false,timer,phase=1,pending=null,simulation=null,eventCursor=0,drawingSlots=null;
 const $=id=>document.getElementById(id), m=()=>worlds[world];
 let hintLevel=0, hintTarget=null;
 const LAB_STORAGE='red-bird-lab:v1';
@@ -13,7 +13,7 @@ const blueprints={
 };
 Object.assign(worlds,AWS_MISSIONS,SYSTEM_MISSIONS);
 Object.assign(worlds.system,{id:'SYSTEM DESIGN · Caching · 19',reference:'https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside'});
-Object.assign(worlds.aws,{id:'AWS · Scaling & Availability · 08 · Resilience',reference:'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html'});
+Object.assign(worlds.aws,{difficulty:'Associate',id:'AWS · Scaling & Availability · 08 · Resilience',reference:'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html'});
 for(const [id,mission] of Object.entries({...AWS_MISSIONS,...SYSTEM_MISSIONS}))blueprints[id]=mission.blueprint;
 const isAws=id=>AWS_ORDER.includes(id);
 const isSystem=id=>SYSTEM_ORDER.includes(id);
@@ -33,7 +33,7 @@ let initialProgress;
 try{initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);}catch{initialProgress=emptyProgress();}
 const drafts=initialProgress.drafts,saved=initialProgress.missions,completed=new Set(initialProgress.completed),lastByCampaign=initialProgress.lastByCampaign;
 let skipped=initialProgress.skipped;
-function snapshotMission(){saved[world]={nodes:nodes.map(n=>({...n})),phase,validated:result!==null&&!running,passed:result===true&&!running,showFailure:failed!==null,hand:world==='tutorial'?hand:null};}
+function snapshotMission(){saved[world]={eventCursor,nodes:nodes.map(n=>({...n})),phase,validated:result!==null&&!running,passed:result===true&&!running,showFailure:failed!==null,hand:world==='tutorial'?hand:null};}
 function saveProgress(){
  snapshotMission();
  const campaign=progressCampaign(world);if(campaign)lastByCampaign[campaign]=world;
@@ -42,15 +42,22 @@ function saveProgress(){
 }
 function restoreMission(key){
  const state=saved[key];if(!state)return false;
- nodes=state.nodes.map(n=>({...n}));phase=state.phase;hand=state.hand||null;syncEdges();invalidate();
+ nodes=state.nodes.map(n=>({...n}));phase=state.phase;hand=state.hand||null;eventCursor=0;syncEdges();invalidate();
+ if(m().events){simulation=evaluateMission(key,nodes,edges);eventCursor=Math.min(state.eventCursor||0,validEventPrefix(simulation));result=eventCursor===m().events.length?true:state.validated&&state.passed===false?false:null;failed=state.showFailure?simulation.events[state.validated&&state.passed===false?eventCursor:Math.max(0,eventCursor-1)]?.failedId??null:null;if(result)completed.add(key);
+  const attempted=state.validated&&state.passed===false?eventCursor:eventCursor-1;
+  const last=simulation.events[attempted];
+  simulation.event=last?.feedback||'';
+  logs=['Partida recuperada',...simulation.events.slice(0,eventCursor).map(e=>'✓ '+e.title+' · '+e.detail)];
+  if(result===false&&last)logs.push('✕ '+last.title+' · '+last.detail);
+  return true;}
  if(state.validated){simulation=evaluateMission(key,nodes,edges);result=simulation.checks.every(Boolean);failed=state.showFailure?simulation.failedId:null;if(result)completed.add(key);}
  logs=['Partida recuperada'];if(simulation?.event)logs.push(simulation.event);return true;
 }
-const blind=()=>world!=='tutorial'&&result===null;
+const blind=()=>world!=='tutorial'&&(m().events?result!==true:result===null);
 const slotLabel=s=>blind()?'Espacio '+String(s.id).padStart(2,'0'):s.label;
 function hintDetails(){
  const target=slots().find(s=>s.id===selected&&s.id!==0&&!nodes.some(n=>n.id===s.id))||slots().find(s=>s.id===hintTarget&&!nodes.some(n=>n.id===s.id))||slots().find(s=>s.required&&!nodes.some(n=>n.id===s.id));
- if(!target)return {id:null,concept:'La configuración está completa. Validá la solución para comprobar sus requisitos.',answer:null};
+ if(!target)return {id:null,concept:m().events&&simulation?.events?.[eventCursor]&&!simulation.events[eventCursor].passed?simulation.events[eventCursor].feedback:'La configuración está completa. Validá la solución para comprobar sus requisitos.',answer:null};
  const kind=target.kinds[0],card=m().catalog[kind];
  return {id:target.id,concept:(scenario(world)?target.label+'. ':'')+(card?.desc||'Revisá el requisito y la ruta que falta.'),answer:card?.name||null};
 }
@@ -62,12 +69,20 @@ function requestHint(){
  $('hint').textContent=h.answer&&hintLevel===1?'Mostrar servicio recomendado':'Pedir pista';
  if(h.id!==null)inspectNode(h.id);
 }
-const positions=()=>Object.fromEntries(slots().map(s=>[s.id,[s.x,s.y]]));
+const positions=()=>Object.fromEntries((drawingSlots||slots()).map(s=>[s.id,[s.x,s.y]]));
 const has=(a,b)=>hasEdge(edges,a,b);
 const spend=()=>nodes.reduce((s,n)=>s+type(n).cost,0);
 const ready=()=>tutorialReady(phase,nodes,edges,hand,result);
 const available=(id,kind)=>canPlace(nodes,m().catalog,m().budget,id,kind,slots());
-const cardEnabled=kind=>!running&&(world==='tutorial'?phase===1||phase===2:blind()?spend()+m().catalog[kind].cost<=m().budget:slots().some(s=>available(s.id,kind)&&!nodes.some(n=>n.id===s.id&&n.kind===kind)));
+function cardEnabled(kind){
+ if(running)return false;
+ if(world==='tutorial')return phase===1||phase===2;
+ if(!blind())return slots().some(s=>available(s.id,kind)&&!nodes.some(n=>n.id===s.id&&n.kind===kind));
+ const cost=m().catalog[kind].cost,total=spend();
+ // During blind challenges don't reveal role compatibility; replacements refund the old card.
+ if(m().events)return slots().some(s=>s.id!==0&&total-(m().catalog[nodes.find(n=>n.id===s.id)?.kind]?.cost||0)+cost<=m().budget);
+ return total+cost<=m().budget;
+}
 function cardStatus(kind){
  if(hand===kind)return 'Colocar servicio';
  if(cardEnabled(kind))return 'Elegir servicio';
@@ -79,14 +94,17 @@ function cardStatus(kind){
  return 'No disponible';
 }
 function feedback(message){$('actionStatus').textContent=message;$('actionStatus').classList.toggle('hidden',!message);}
-function invalidate(){result=null;failed=null;simulation=null;hintLevel=0;hintTarget=null;}
+function validEventPrefix(evaluation){const first=evaluation.events?.findIndex(e=>!e.passed)??-1;return first<0?(evaluation.events?.length||0):first;}
+function invalidate(){result=null;failed=null;simulation=null;hintLevel=0;hintTarget=null;
+ if(m().events&&eventCursor>0)eventCursor=Math.min(eventCursor,m().events.length-1,validEventPrefix(evaluateMission(world,nodes,edges)));
+}
 function log(message){logs.push(message);}
 function clearActions(){hand=null;selected=null;pending=null;}
 function reset(){
- clearTimeout(timer);running=false;
+ clearTimeout(timer);running=false;eventCursor=0;drawingSlots=null;
  nodes=[{id:0,kind:'source'},...(m().start||m().initial.map((kind,i)=>({id:i+1,kind})))];
  syncEdges();clearActions();invalidate();phase=1;logs=['Escenario preparado'];
- $('redMessage').textContent=world==='tutorial'?'¡Hola! Te voy a guiar en tres pasos. Empezá seleccionando la carta EC2.':'Las conexiones ya están definidas. Colocá el servicio que falta y validá la solución.';
+ $('redMessage').textContent=world==='tutorial'?'¡Hola! Te voy a guiar en tres pasos. Empezá seleccionando la carta EC2.':m().events?'Probá cada evento. Seleccioná una carta y un casillero para completar o reemplazar un servicio.':'Las conexiones ya están definidas. Colocá el servicio que falta y validá la solución.';
  feedback('');birdTo(37,19);render();
 }
 function switchWorld(next){
@@ -94,7 +112,7 @@ function switchWorld(next){
  if(next===world)return;
  if(running){feedback('Esperá a que termine la simulación para cambiar de misión.');return;}
  snapshotMission();
- clearTimeout(timer);running=false;world=next;clearActions();hintTarget=null;hintLevel=0;$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');
+ clearTimeout(timer);running=false;world=next;eventCursor=0;drawingSlots=null;clearActions();hintTarget=null;hintLevel=0;$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');
  document.querySelectorAll('button[data-world]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.world===worldFamily(world)));
  if(restoreMission(world)){feedback('Partida recuperada.');$('redMessage').textContent=simulation?.event||'Continuá desde donde dejaste la misión.';}
  else reset();
@@ -191,12 +209,16 @@ function renderGuide(){
 }
 function redraw(){
  const activeSlot=document.activeElement?.dataset.slot;
- const p=positions(),canvas=$('canvas'),w=canvas.clientWidth||1000,h=canvas.clientHeight||400;
+ const canvas=$('canvas'),w=canvas.clientWidth||1000,h=canvas.clientHeight||400;
+ const layout=m().events?layoutAdvanced(blueprints[world],w):null;
+ drawingSlots=layout?.slots||slots();const p=positions();
+ $('architectureZones').innerHTML=(layout?.zones||[]).map(z=>'<div class="architecture-zone zone-'+z.style+'" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%"><span>'+z.name+'</span></div>').join('');
+ canvas.classList.toggle('zoned-board',!!layout);canvas.classList.toggle('compact-zones',!!layout&&h<190);
  const columns=[...new Set(slots().map(s=>s.x))].sort((a,b)=>a-b);
  const minGap=Math.min(20,...columns.slice(1).map((x,i)=>x-columns[i]));
- canvas.style.setProperty('--aws-slot-width',Math.min(15,minGap-2)+'%');
+ canvas.style.setProperty('--aws-slot-width',(layout?layout.cardWidth:Math.min(15,minGap-2))+'%');
  const rowGap=Math.min(100,...columns.flatMap(x=>{const ys=slots().filter(s=>s.x===x).map(s=>s.y).sort((a,b)=>a-b);return ys.slice(1).map((y,i)=>y-ys[i]);}));
- canvas.style.setProperty('--scenario-slot-height',Math.max(22,Math.min(116,h*(rowGap/100-.04)))+'px');
+ canvas.style.setProperty('--scenario-slot-height',Math.max(26,Math.min(116,layout?h*layout.cardHeight/100:h*(rowGap/100-.04)))+'px');
  canvas.style.setProperty('--map-node-height',Math.max(35,Math.min(116,h*.35))+'px');
  canvas.style.setProperty('--map-node-width',Math.max(54,Math.min(108,w*.205))+'px');
  canvas.classList.toggle('compact-map',h<260||w<500);
@@ -206,11 +228,11 @@ function redraw(){
   const start=offset(a),end=offset(b);
   return {d:'M'+(sx+dx/len*start)+','+(sy+dy/len*start)+' L'+(tx-dx/len*end)+','+(ty-dy/len*end),x:sx+dx*(Math.abs(dy)>12?.36:.5),y:sy+dy*(Math.abs(dy)>12?.36:.5)};
  }
- $('nodes').innerHTML=slots().map(s=>{
+ $('nodes').innerHTML=drawingSlots.map(s=>{
   const n=nodes.find(n=>n.id===s.id),t=n&&type(n),placing=hand&&(world!=='tutorial'||phase===2),compatible=placing&&available(s.id,hand);
   const target=(!blind()&&compatible)||(world==='tutorial'&&phase===2&&s.id===1);
   const style='left:'+s.x+'%;top:'+s.y+'%;'+(t?'--tone:'+t.tone:'');
-  const content=n?'<span class="tile-top"><span>'+(blind()?n.id===0?'Entrada':'Servicio':family[t.icon])+'</span><span>'+(s.id===0?'':'ϟ '+t.cost)+'</span></span>'+mini(t.icon,t.tone)+'<strong>'+t.name+'</strong><small>'+(failed===s.id?'Caída simulada':blind()?'#'+s.id:s.label)+'</small><span class="port"></span><span class="port out"></span>'+(compatible&&n.kind!==hand?'<span class="replace">'+(pending===s.id?'Confirmar abajo':'Reemplazar')+'</span>':''):'<span class="plus" aria-hidden="true">+</span><strong>'+slotLabel(s)+'</strong><small>'+(placing?(blind()?'Colocar aquí':compatible?'Colocar aquí':'No compatible'):s.required?'Servicio requerido':'Opcional')+'</small>';
+  const content=n?'<span class="tile-top"><span>'+(blind()?n.id===0?'Entrada':'Servicio':family[t.icon])+'</span><span>'+(s.id===0?'':'ϟ '+t.cost)+'</span></span>'+mini(t.icon,t.tone)+'<strong>'+((layout&&w<620?t.shortName:null)||t.name)+'</strong><small>'+(failed===s.id?'Caída simulada':blind()?'#'+s.id:s.label)+'</small><span class="port"></span><span class="port out"></span>'+(compatible&&n.kind!==hand?'<span class="replace">'+(pending===s.id?'Confirmar abajo':'Reemplazar')+'</span>':''):'<span class="plus" aria-hidden="true">+</span><strong>'+slotLabel(s)+'</strong><small>'+(placing?(blind()?'Colocar aquí':compatible?'Colocar aquí':'No compatible'):s.required?'Servicio requerido':'Opcional')+'</small>';
   return '<button class="slot '+(n?'occupied':'empty')+(s.id===0?' source':'')+(target?' target':'')+(selected===s.id?' selected':'') +(!n&&s.required?' required-slot':'')+(placing&&!blind()&&!compatible&&s.id!==0?' incompatible':'')+(failed===s.id?' failed':'')+'" style="'+style+'" data-slot="'+s.id+'" '+(n?'data-node="'+s.id+'"':'')+' aria-label="'+(n?t.name+' '+(blind()?'#'+s.id:s.label)+(failed===s.id?' · caída simulada':''):'Casillero vacío '+slotLabel(s))+' · ver opciones" aria-expanded="'+(selected===s.id&&!hand)+'" aria-controls="slotMenu" aria-pressed="'+(selected===s.id)+'" '+(running?'disabled':'')+'>'+content+'</button>';
  }).join('');
  $('edges').setAttribute('viewBox','0 0 '+w+' '+h);
@@ -218,24 +240,30 @@ function redraw(){
  let markup='<defs>'+marker('arrow-active','var(--cyan)')+marker('arrow-preview','var(--gold)')+marker('arrow-failed','var(--red)')+marker('arrow-pending','var(--muted)')+'</defs>';
  for(const [a,b] of wiring()){
   const g=geometry(a,b),info=relation(a,b),active=has(a,b),down=active&&(failed===a||failed===b),missingRequired=!active&&[a,b].every(id=>id===0||slots().find(s=>s.id===id)?.required);
+  const control=!!layout&&/Ajustar|Planificar|Scheduling|Política|Rol|Métrica|Cifrado|Auditoría|Control|Cobertura|Seguimiento/i.test(info?.label||'');
   const markerId=down?'arrow-failed':active?'arrow-active':missingRequired?'arrow-preview':'arrow-pending';
-  markup+='<path class="edge-base" d="'+g.d+'"/><path class="'+(down?'down':active?(running?'flow':'active-edge'):missingRequired?'required-route':'pending-route')+'" d="'+g.d+'" marker-end="url(#'+markerId+')"/>';
+  markup+='<path class="edge-base" d="'+g.d+'"/><path class="'+(down?'down':active?(running?'flow':control?'control-edge':'active-edge'):missingRequired?'required-route':'pending-route')+'" d="'+g.d+'" marker-end="url(#'+markerId+')"/>';
   if(w>=620&&info&&(active||missingRequired&&!blind())){markup+='<text class="edge-label'+(down?' edge-warning':'')+'" x="'+g.x+'" y="'+(g.y-9)+'" text-anchor="middle">'+info.label+'</text>';}
  }
  $('edges').innerHTML=markup;
- window.redScene?.update(slots(),nodes,type,failed);positionSlotMenu();
+ window.redScene?.update(drawingSlots,nodes,type,failed);positionSlotMenu();
  if(activeSlot!==undefined)document.querySelector('[data-slot="'+activeSlot+'"]')?.focus({preventScroll:true});
 }
 function render(){
  const focus=document.activeElement,focusSelector=focus?.dataset.card?'[data-card="'+focus.dataset.card+'"]':focus?.dataset.slot!==undefined?'[data-slot="'+focus.dataset.slot+'"]':null;
  const d=m(),evaluation=evaluateMission(world,nodes,edges);
- document.documentElement.dataset.awsCampaign=(scenario(world)||isSystem(world))?'true':'false';document.documentElement.dataset.challenge=blind()?'true':'false';
+ document.documentElement.dataset.awsCampaign=(scenario(world)||isSystem(world))?'true':'false';document.documentElement.dataset.challenge=blind()?'true':'false';document.documentElement.dataset.advanced=d.events?'true':'false';
  $('play').dataset.action=hand?'place':'inspect';
- $('missionId').textContent=d.id;$('missionTitle').textContent=d.title;$('missionDesc').textContent=d.desc;$('zone').textContent=d.zone;$('brief').textContent=d.brief;
+ $('missionId').textContent=d.id+(isAws(world)&&!d.events?' · '+(d.difficulty||'Associate'):'');$('missionTitle').textContent=d.title;$('missionDesc').textContent=d.desc;$('zone').textContent=d.zone;$('brief').textContent=d.brief+(d.events&&eventCursor<d.events.length?' Prueba actual: '+d.events[eventCursor].scenario:'');
  $('energy').textContent=(d.budget-spend())+' / '+d.budget;$('meter').style.transform='scaleX('+((d.budget-spend())/d.budget)+')';
  $('capacity').textContent=world==='aws'?(simulation&&simulation.failedId!==null?simulation.normalCapacity+' → '+simulation.capacity+' u. (prueba)':evaluation.normalCapacity+' u. normales'):simulation?.normalCapacity!=null?simulation.normalCapacity+' → '+simulation.capacity+' u. (juego)':'';
- $('boardStatus').textContent=running?'Simulando':result===true?'Misión resuelta':result===false?'Requiere revisión':'En construcción';
- $('requirements').innerHTML=d.requirements.map((s,i)=>'<li><span class="'+(result!==null&&evaluation.checks[i]?'check':'wait')+'">'+(result!==null&&evaluation.checks[i]?'✓':'○')+'</span><span>'+s+'</span></li>').join('');
+ $('boardStatus').textContent=running?'Simulando':result===true?'Misión resuelta':result===false?'Requiere revisión':eventCursor>0?'Evento superado':'En construcción';
+ const eventPanel=$('eventSequence');eventPanel.classList.toggle('hidden',!d.events);
+ if(d.events)eventPanel.innerHTML=d.events.map((e,i)=>'<div class="event-step '+(i<eventCursor?'passed':i===eventCursor?(result===false?'rejected':'current'):'')+'"><span class="event-number">'+(i<eventCursor?'✓':i+1)+'</span><span><strong>'+e.title+'</strong><small>'+ (i<eventCursor?'Superado':i===eventCursor?(running?'Simulando…':result===false?'Reintentar':e.scenario):'Pendiente')+'</small></span></div>').join('');
+ $('requirements').innerHTML=d.requirements.map((s,i)=>{
+  const passed=d.events?(i===0?eventCursor>0:i<=eventCursor):result!==null&&evaluation.checks[i];
+  return '<li><span class="'+(passed?'check':'wait')+'">'+(passed?'✓':'○')+'</span><span>'+s+'</span></li>';
+ }).join('');
  $('cards').innerHTML=Object.entries(d.catalog).map(([key,t])=>{
   const hidden=blind(),tone=hidden?'#94abc4':t.tone;
   return '<button class="card '+(world==='tutorial'&&phase===1&&key==='app'?'guided':'')+(hidden?' mystery-card':'')+'" data-card="'+key+'" style="--tone:'+tone+'" draggable="'+cardEnabled(key)+'" aria-pressed="'+(hand===key)+'" '+(!cardEnabled(key)?'disabled':'')+'><span class="family">'+(hidden?'Servicio':family[t.icon])+'</span><span class="card-top">'+(hidden?'<span class="mystery-emblem" aria-hidden="true">R</span>':mini(t.icon,t.tone))+'<span class="cost">ϟ '+t.cost+'</span></span><strong>'+t.name+'</strong>'+(hidden?'':'<small>'+t.desc+'</small>')+'<span class="add">'+cardStatus(key)+'</span></button>';
@@ -244,11 +272,11 @@ function render(){
  $('remove').disabled=!removable;$('remove').classList.toggle('hidden',!removable);
  $('replace').classList.toggle('hidden',pending===null);
  $('cancel').classList.toggle('hidden',!hand&&pending===null||world==='tutorial');
- $('toggleFailure').classList.toggle('hidden',!(isAws(world)||isSystem(world))||simulation?.failedId==null);$('toggleFailure').textContent=failed===null?'Ver caída':'Ver estado normal';$('toggleFailure').disabled=running;
- $('simulate').disabled=running||(world==='tutorial'&&phase!==3);$('reset').disabled=running;
+ $('toggleFailure').classList.toggle('hidden',!!d.events||!(isAws(world)||isSystem(world))||simulation?.failedId==null);$('toggleFailure').textContent=failed===null?'Ver caída':'Ver estado normal';$('toggleFailure').disabled=running;
+ $('simulate').disabled=running||(world==='tutorial'&&phase!==3);$('simulate').textContent=d.events?'Probar evento '+Math.min(eventCursor+1,d.events.length)+'/'+d.events.length:'Validar solución';$('reset').disabled=running;
  $('previousMission').classList.toggle('hidden',!campaignOrder(world).length);$('previousMission').disabled=running||!previousMission();
  const advance=result===true&&world!=='tutorial';$('simulate').classList.toggle('hidden',advance);$('advanceMission').classList.toggle('hidden',!advance);$('advanceMission').textContent=world==='claude'||world===AWS_ORDER.at(-1)||world===SYSTEM_ORDER.at(-1)?'Repasar conceptos →':'Siguiente misión →';
- $('instruction').textContent=hand?(blind()?'Elegí un espacio para ':'Elegí un espacio iluminado para ')+m().catalog[hand].name:result===true?(world==='tutorial'?'Continuá con Siguiente misión.':world==='claude'?'Laboratorio validado. Repasá los conceptos de esta misión.':world==='aws'?'Servicio disponible con capacidad reducida. Continuá con la siguiente misión.':'Solución validada. Continuá con la siguiente misión.'):slots().some(s=>s.required&&!nodes.some(n=>n.id===s.id))?'Colocá el servicio requerido. Los enlaces se activan solos.':'Configuración completa. Validá la solución.';
+ $('instruction').textContent=!hand&&d.events&&result!==true?'Evento '+Math.min(eventCursor+1,d.events.length)+' de '+d.events.length+' · '+(d.events[eventCursor]?.scenario||'Todas las pruebas superadas'):hand?(blind()?'Elegí un espacio para ':'Elegí un espacio iluminado para ')+m().catalog[hand].name:result===true?(world==='tutorial'?'Continuá con Siguiente misión.':world==='claude'?'Laboratorio validado. Repasá los conceptos de esta misión.':world==='aws'?'Servicio disponible con capacidad reducida. Continuá con la siguiente misión.':'Solución validada. Continuá con la siguiente misión.'):slots().some(s=>s.required&&!nodes.some(n=>n.id===s.id))?'Colocá el servicio requerido. Los enlaces se activan solos.':'Configuración completa. Validá la solución.';
  $('linkList').innerHTML=wiring().map(([a,b])=>{const info=relation(a,b),active=has(a,b),down=active&&(failed===a||failed===b);return '<div class="link-entry '+(down?'link-warning':active?'':'link-pending')+'"><strong>'+nodeName(a)+' → '+nodeName(b)+'</strong><span>'+(down?'Interrumpida por caída simulada':active?'Activa':'Pendiente')+(blind()&&!active?'':' · '+(info?.label||'Conexión'))+'</span>'+(blind()?'':'<small>'+(info?.description||'')+'</small>')+'</div>';}).join('');
  const required=slots().filter(s=>s.required),filled=required.filter(s=>nodes.some(n=>n.id===s.id)).length;
  $('labProgress').textContent=filled+' / '+required.length+' servicios requeridos';
@@ -261,9 +289,9 @@ function render(){
  const order=campaignOrder(world),count=order.filter(id=>completed.has(id)).length;
  $('campaignProgress').textContent=order.length?count+' / '+order.length+' completadas':'';
  $('campaignProgress').classList.toggle('hidden',!order.length);
- $('completionCount').textContent=isAws(world)?AWS_ORDER.filter(id=>completed.has(id)).length+' / 30 AWS completadas':isSystem(world)?SYSTEM_ORDER.filter(id=>completed.has(id)).length+' / 60 System Design completadas':LAB_ORDER.filter(id=>completed.has(id)).length+' / '+LAB_ORDER.length+' completadas'+(skipped&&!completed.has('tutorial')?' · Tutorial omitido':'');
+ $('completionCount').textContent=isAws(world)?AWS_ORDER.filter(id=>completed.has(id)).length+' / '+AWS_ORDER.length+' AWS completadas':isSystem(world)?SYSTEM_ORDER.filter(id=>completed.has(id)).length+' / 60 System Design completadas':LAB_ORDER.filter(id=>completed.has(id)).length+' / '+LAB_ORDER.length+' completadas'+(skipped&&!completed.has('tutorial')?' · Tutorial omitido':'');
  document.querySelectorAll('button[data-world]').forEach(b=>b.classList.toggle('mission-done',(b.dataset.world==='aws'?AWS_ORDER.every(id=>completed.has(id)):b.dataset.world==='system'?SYSTEM_ORDER.every(id=>completed.has(id)):completed.has(b.dataset.world))));
- $('awsPicker').innerHTML=AWS_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+AWS_ORDER.slice(i*5,i*5+5).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*5+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');$('systemPicker').innerHTML=SYSTEM_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+SYSTEM_ORDER.slice(i*6,i*6+6).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*6+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');renderGuide();redraw();renderSlotMenu();$('events').innerHTML=logs.slice(-4).map((s,i)=>'<div class="event"><time>'+String(Math.max(1,logs.length-Math.min(4,logs.length)+i+1)).padStart(2,'0')+'</time><strong>'+s+'</strong></div>').join('');
+ $('awsPicker').innerHTML=AWS_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+AWS_ORDER.slice(i*5,i*5+5).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*5+j+1).padStart(2,'0')+' · '+worlds[id].title+(isAws(id)&&!worlds[id].title.endsWith(' · '+worlds[id].difficulty)?' · '+(worlds[id].difficulty||'Associate'):'')+'</option>').join('')+'</optgroup>').join('');$('systemPicker').innerHTML=SYSTEM_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+SYSTEM_ORDER.slice(i*6,i*6+6).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*6+j+1).padStart(2,'0')+' · '+worlds[id].title+(isAws(id)&&!worlds[id].title.endsWith(' · '+worlds[id].difficulty)?' · '+(worlds[id].difficulty||'Associate'):'')+'</option>').join('')+'</optgroup>').join('');renderGuide();redraw();renderSlotMenu();$('events').innerHTML=logs.slice(-4).map((s,i)=>'<div class="event"><time>'+String(Math.max(1,logs.length-Math.min(4,logs.length)+i+1)).padStart(2,'0')+'</time><strong>'+s+'</strong></div>').join('');
  if(focusSelector)document.querySelector(focusSelector)?.focus({preventScroll:true});saveProgress();
 }
 function birdTo(x,y,state=''){const b=$('boardRed');b.style.setProperty('--bird-x',x+'%');b.style.setProperty('--bird-y',y+'%');b.className='board-red '+state;}
@@ -276,7 +304,23 @@ function chooseMode(value){
  $('interview').innerHTML='<header class="reading-head"><span class="reading-label">INTERVIEW · PRÁCTICA</span><h2>Practicá la explicación</h2><p>'+m().question+'</p></header><label for="answer">Tu respuesta (borrador local)</label><textarea id="answer" placeholder="Explicá tus decisiones y trade-offs..."></textarea><details><summary>Revisar conceptos clave</summary><p>'+m().learn+'</p></details>';
  $('answer').value=drafts[world]||'';$('answer').oninput=e=>{drafts[world]=e.target.value;saveProgress();};$('backPlay').onclick=()=>chooseMode('play');if(value==='play')redraw();
 }
+function simulateAdvanced(){
+ if(running||result===true)return;
+ running=true;result=null;failed=null;clearActions();const index=eventCursor;
+ const event=m().events[index];feedback('Simulando: '+event.title+'…');$('redMessage').textContent=event.scenario;render();
+ timer=setTimeout(()=>{
+  running=false;simulation=evaluateMission(world,nodes,edges);
+  const outcome=simulation.events[index];failed=outcome.failedId;
+  if(outcome.passed){eventCursor++;result=eventCursor===m().events.length?true:null;if(result)completed.add(world);}
+  else result=false;
+  log((outcome.passed?'✓ ':'✕ ')+event.title+' · '+outcome.detail);
+  $('redMessage').textContent=outcome.feedback;
+  feedback((outcome.passed?'Evento superado. ':'Revisá la arquitectura. ')+outcome.feedback+' '+outcome.detail);
+  render();const target=failed??nodes.find(n=>n.id!==0)?.id??0;inspectNode(target,outcome.passed?'success':'alert');
+ },550);
+}
 function simulate(){
+ if(m().events){simulateAdvanced();return;}
  if(running||(world==='tutorial'&&phase!==3))return;
  running=true;invalidate();clearActions();feedback('Validando arquitectura…');log(scenario(world)?'Evento de la misión':world==='tutorial'?'Prueba de conexión web':world==='aws'?'Pico de tráfico: 80 unidades':world==='system'?'Evento: lectura repetida':'Evento: solicitud de herramienta');
  $('redMessage').textContent='Estoy recorriendo las conexiones y comprobando los requisitos.';render();

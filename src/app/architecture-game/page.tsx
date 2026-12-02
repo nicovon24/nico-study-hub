@@ -4,7 +4,7 @@ import { StudyThemeSync } from "@/components/theme";
 
 export const metadata: Metadata = {
   title: "Red Bird Lab | Nico Study Hub",
-  description: "90 ejercicios interactivos de AWS y System Design",
+  description: "120 ejercicios interactivos de AWS y System Design",
 };
 
 export default function ArchitectureGamePage() {
@@ -19,7 +19,7 @@ export default function ArchitectureGamePage() {
           </Link>
           <div className="architecture-game-title"><h1>Architecture Game</h1><p>Red Bird Lab</p></div>
         </div>
-        <span className="architecture-game-total">90 misiones</span>
+        <span className="architecture-game-total">120 misiones</span>
       </header>
       <iframe
         className="architecture-game-frame"
