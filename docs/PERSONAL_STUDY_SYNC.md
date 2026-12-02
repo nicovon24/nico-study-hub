@@ -2,11 +2,11 @@
 
 ## Local validation
 - Optional Google login at /login; guests retain direct access.
-- /account shows the connected identity and offers explicit import of prior browser data.
+- /account shows the connected identity and sign-out. Guest history remains separate.
 - In Architecture Game, the star beside the mission title favorites the current mission; save creates a named copy of the actual placed services; export offers SVG, PNG and print/PDF.
 - Use Favorites to search, filter, reopen and remove saved diagrams. Guest study remains local; authenticated study is scoped to the same User as exams.
 - Simulations are evaluated on the server for signed-in users. Revision conflicts refuse stale writes, preserve a local backup and allow downloading pending changes. Reopen the page to load the cloud state.
-- Existing guest history is imported only on confirmation, in a transaction, without duplicating attempts. Historic game completion imported from the browser is identified separately from verified attempts.
+- Browser-to-account import has been retired. Previously imported history and completion markers are preserved; no existing records are deleted. Guest JSON backup remains local to the guest browser.
 
 ## Configuration
 Keep GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET, DATABASE_URL and DATABASE_URL_UNPOOLED private; use the existing Development branch for local migrations and tests. `.env.example` contains names only. The Auth.js Google callback is /api/auth/callback/google for both environments.

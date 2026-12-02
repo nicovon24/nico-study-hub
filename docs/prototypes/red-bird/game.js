@@ -59,7 +59,7 @@ async function startGame(){
  document.body.inert=true;
  if(location.pathname.startsWith('/architecture-game/')){
   try{const response=await fetch('/api/game/state',{cache:'no-store'});if(!response.ok)throw new Error();const cloud=await response.json();
-   if(cloud.authenticated){account=cloud.accountId;profileRevision=cloud.profileRevision;revisions=cloud.revisions;storageKey='red-bird-lab:account:'+account;try{const pending=localStorage.getItem(storageKey+':pending');if(pending){localStorage.setItem(storageKey+':unsynced',pending);localStorage.removeItem(storageKey+':pending');}if(localStorage.getItem(storageKey+':unsynced'))$('recoverBackup').hidden=false;}catch{}initialProgress=decodeProgress(JSON.stringify(cloud.data),worlds,blueprints);}
+   if(cloud.authenticated){account=cloud.accountId;$('importProgress').hidden=true;profileRevision=cloud.profileRevision;revisions=cloud.revisions;storageKey='red-bird-lab:account:'+account;try{const pending=localStorage.getItem(storageKey+':pending');if(pending){localStorage.setItem(storageKey+':unsynced',pending);localStorage.removeItem(storageKey+':pending');}if(localStorage.getItem(storageKey+':unsynced'))$('recoverBackup').hidden=false;}catch{}initialProgress=decodeProgress(JSON.stringify(cloud.data),worlds,blueprints);}
    else initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);
   }catch{$('saveStatus').textContent='No se pudo cargar tu estudio. Recargá para reintentar.';return;}
  }else{try{initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);}catch{}}
@@ -395,7 +395,7 @@ $('progressFile').onchange=async e=>{
   const incoming=decodeProgress(raw,worlds,blueprints);
   if(!Object.keys(incoming.missions).length&&!Object.keys(incoming.drafts).length)throw new Error('No hay partidas válidas en el archivo.');
   saveProgress();
-  if(account)throw new Error('Para importar avances anteriores, usá Mi cuenta.');
+  if(account)throw new Error('La importación está disponible solo para invitados.');
   const current=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);
   const merged=mergeProgress(current,incoming);if(merged.architectures.length>500)throw new Error("La combinación supera 500 planos. No se modificó tu avance.");
   localStorage.setItem(LAB_STORAGE,encodeProgress(merged));

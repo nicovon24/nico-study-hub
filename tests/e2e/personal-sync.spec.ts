@@ -57,6 +57,7 @@ test("signed account syncs across browsers and rejects stale writes and other ac
  await lab.locator("#favoriteMission").click();
  await expect(lab.locator("#saveStatus")).toHaveText("Sincronizado con tu cuenta",{timeout:60000});
  console.log("Game synced");
+ await expect(lab.locator("#importProgress")).toHaveAttribute("hidden","");
  for(const [kind,id] of [["alb","1"],["ec2","2"],["rds","3"]]){
  await lab.locator(`[data-card="${kind}"]`).click();
  await lab.locator(`[data-slot="${id}"]`).click();
@@ -86,40 +87,29 @@ test("signed account syncs across browsers and rejects stale writes and other ac
  }
 });
 
-test("explicit guest import moves exam history and preserves cloud game state",async({browser})=>{
+test("signed account has no browser import and keeps guest history separate",async({browser})=>{
  test.setTimeout(180000);
  test.skip(process.env.STUDY_DB_ENV!=="development"||!process.env.AUTH_SECRET,"Requires Neon development and local Auth.js secret");
  const db=new Pool({connectionString:process.env.DATABASE_URL!});
- const userId=randomUUID(),sourceId=randomUUID(),sessionId=randomUUID(),attemptId=randomUUID();
+ const userId=randomUUID(),sourceId=randomUUID(),sessionId=randomUUID();
  const {createHash,randomBytes}=await import("node:crypto");
  const guestToken=randomBytes(32).toString("hex"),subject=createHash("sha256").update(guestToken).digest("hex");
  const context=await browser.newContext({baseURL:"http://127.0.0.1:3100"});
  try{
  await db.query('INSERT INTO "User"(id,provider,"providerSubject") VALUES ($1,$2,$3),($4,$5,$6)',[userId,"google","test-"+randomUUID(),sourceId,"browser",subject]);
  await db.query(`INSERT INTO "StudySession"(id,"userId",module,"trackId",mode,status,filters,items) VALUES ($1,$2,'aws','test','PRACTICE','COMPLETED','{}','[]')`,[sessionId,sourceId]);
- await db.query(`INSERT INTO "QuestionAttempt"(id,"userId","sessionId","questionId","questionVersion",locale,module,"trackId",topic,type,"selectedOptionIds",outcome,score,"responseSeconds",feedback,snapshot) VALUES ($1,$2,$3,'test','1','en','aws','test','test','single','[]','CORRECT',1,1,'test','{}')`,[attemptId,sourceId,sessionId]);
  const cookie="authjs.session-token";
  await context.addCookies([{name:cookie,value:await encode({secret:process.env.AUTH_SECRET!,salt:cookie,token:{studyUserId:userId,name:"Test"}}),url:"http://127.0.0.1:3100",httpOnly:true},{name:"studyhub-browser",value:guestToken,url:"http://127.0.0.1:3100",httpOnly:true}]);
- const headers={Origin:"http://127.0.0.1:3100"};
- const game={version:1,lastWorld:"aws-04",lastByCampaign:{aws:"aws-04"},skipped:true,completed:[],missions:{"aws-04":{nodes:[{id:0,kind:"source"}],phase:1,eventCursor:0,validated:false,passed:false,showFailure:false,hand:null}},drafts:{},favorites:["aws-04"],architectures:[]};
- const invalid=await context.request.post("/api/account/import",{headers,data:{accountId:userId,confirm:true,game:{...game,version:999}}});
- expect(invalid.status()).toBe(409);
+ const page=await context.newPage();await page.goto("/account");
+ await expect(page.getByRole("heading",{name:"Mi cuenta"})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Cerrar sesión"})).toBeVisible();
+ await expect(page.getByRole("button",{name:/Importar avances/})).toHaveCount(0);
+ expect((await context.request.post("/api/account/import",{headers:{Origin:"http://127.0.0.1:3100"},data:{accountId:userId,confirm:true,game:null}})).status()).toBe(404);
  expect((await db.query('SELECT "userId" FROM "StudySession" WHERE id=$1',[sessionId])).rows[0].userId).toBe(sourceId);
- const response=await context.request.post("/api/account/import",{headers,data:{accountId:userId,confirm:true,game}});
- expect(response.status()).toBe(200);
- expect((await db.query('SELECT "userId" FROM "QuestionAttempt" WHERE id=$1',[attemptId])).rows[0].userId).toBe(userId);
- expect((await db.query('SELECT "userId" FROM "StudySession" WHERE id=$1',[sessionId])).rows[0].userId).toBe(userId);
- expect((await db.query('SELECT attempts FROM "QuestionProgress" WHERE "userId"=$1',[userId])).rows[0].attempts).toBe(1);
- const state=await (await context.request.get("/api/game/state")).json();
- expect(state.data.favorites).toContain("aws-04");
- expect(state.data.lastWorld).toBe("aws-04");
- await context.addCookies([{name:"studyhub-browser",value:guestToken,url:"http://127.0.0.1:3100",httpOnly:true}]);
- expect((await context.request.post("/api/account/import",{headers,data:{accountId:userId,confirm:true,game}})).status()).toBe(200);
- expect((await db.query('SELECT count(*)::int AS count FROM "QuestionAttempt" WHERE "userId"=$1',[userId])).rows[0].count).toBe(1);
  }finally{
  await context.close().catch(()=>{});
  await db.query('DELETE FROM "BrowserImport" WHERE "sourceUserId"=$1',[sourceId]);
- for(const table of ["QuestionAttempt","QuestionProgress","StudySession","GameAttempt","GameProgress","GameProfile","GameBookmark","SavedArchitecture"])await db.query('DELETE FROM "'+table+'" WHERE "userId"=ANY($1)',[[userId,sourceId]]);
+ await db.query('DELETE FROM "StudySession" WHERE id=$1',[sessionId]);
  await db.query('DELETE FROM "User" WHERE id=ANY($1)',[[userId,sourceId]]);await db.end();
  }
 });

@@ -11,16 +11,6 @@ const json = (value:unknown) => JSON.parse(JSON.stringify(value)) as Prisma.Inpu
 type MissionState={nodes:Node[];phase:number;eventCursor:number;validated:boolean;passed:boolean;showFailure:boolean;hand:string|null};
 type Progress={lastWorld:string;lastByCampaign:Record<string,string>;skipped:boolean;completed:string[];missions:Record<string,MissionState>;drafts:Record<string,string>;favorites:string[];architectures:{id:string;missionId:string;name:string;nodes:Node[];createdAt:string}[]};
 export const cleanProgress = (data:unknown) => decodeProgress(JSON.stringify(data),worlds,blueprints) as Progress;
-/** Legacy claims are not attempts; recompute the current layout before restoring its event prefix. */
-export function importedMissionState(id:string,state:MissionState){
- const b=blueprints[id as keyof typeof blueprints];
- const evaluation=evaluateMission(id,state.nodes,blueprintEdges(id,state.nodes,b.wiring,b.slots).active);
- const events="events" in evaluation?evaluation.events as {passed:boolean}[]:undefined;
- const firstFailed=events?.findIndex(e=>!e.passed)??-1;
- const cursor=events?Math.min(state.eventCursor,firstFailed<0?events.length:firstFailed):0;
- const passed=events?cursor===events.length:state.validated&&evaluation.checks.every(Boolean);
- return {...state,eventCursor:cursor,passed,validated:passed||state.validated&&state.passed===false,showFailure:false};
-}
 export class Conflict extends Error {}
 export class Invalid extends Error {}
 export function validateProgress(raw:unknown){

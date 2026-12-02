@@ -4,8 +4,8 @@ The study hub SHALL offer Google authentication while maintaining anonymous brow
 #### Scenario: Separate accounts
 - **WHEN** a different Google user signs in
 - **THEN** the previous user's private records and local cached game state are not visible.
-### Requirement: Confirmed guest data import
-The application SHALL allow explicit, idempotent import of the current guest browser's prior exam history and local game data.
-#### Scenario: Repeat import
-- **WHEN** a previously imported guest attempts to import the same data again
-- **THEN** history is not duplicated and newer cloud mission state is not overwritten.
+### Requirement: Independent guest history
+The application SHALL keep anonymous browser history separate from authenticated account history without offering a browser-to-account import.
+#### Scenario: Account access
+- **WHEN** a signed-in learner opens their account
+- **THEN** the import control is absent and the retired import endpoint cannot mutate history.
