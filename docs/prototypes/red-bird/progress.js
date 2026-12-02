@@ -1,14 +1,15 @@
 /* Versioned, browser-local study progress. Never trust stored node IDs or results. */
-const LAB_ORDER=['tutorial','aws','system','claude'];
+const LAB_ORDER=['tutorial',...(typeof AWS_ORDER!=='undefined'?AWS_ORDER:['aws']),'system','claude'];
 function emptyProgress(){return {completed:[],lastWorld:'tutorial',skipped:false,missions:{},drafts:{}};}
 function decodeProgress(raw,worlds,blueprints){
  const clean=emptyProgress();
  try{
   const data=JSON.parse(raw||'null');if(!data||data.version!==1)return clean;
-  clean.lastWorld=LAB_ORDER.includes(data.lastWorld)?data.lastWorld:'tutorial';
+  clean.lastWorld=Object.hasOwn(worlds,data.lastWorld)?data.lastWorld:'tutorial';
   clean.skipped=data.skipped===true;
-  clean.completed=LAB_ORDER.filter(k=>Array.isArray(data.completed)&&data.completed.includes(k));
-  for(const key of LAB_ORDER){
+  const known=Object.keys(worlds);
+  clean.completed=known.filter(k=>Array.isArray(data.completed)&&data.completed.includes(k));
+  for(const key of known){
    const mission=data.missions?.[key],layout=blueprints[key]?.slots,catalog=worlds[key]?.catalog;
    if(mission&&Array.isArray(mission.nodes)&&layout&&catalog){
     let total=0,valid=true;const used=new Set(),nodes=[];

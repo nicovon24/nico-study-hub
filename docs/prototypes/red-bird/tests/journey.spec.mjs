@@ -7,6 +7,7 @@ test('guided tutorial, blind challenge, hints, next and persisted full campaign'
  await placeTutorial(page);
  await expect(page.locator('#worldPicker')).toHaveValue('aws');
  await page.reload();await expect(page.locator('#worldPicker')).toHaveValue('aws');
+ await page.locator('#awsPicker').selectOption('aws');
  await expect(page.locator('#cards')).not.toContainText('COMPUTE');
  await expect(page.locator('[data-slot="4"]')).toContainText('Espacio 04');
  await page.locator('[data-slot="4"]').click();
@@ -23,17 +24,18 @@ test('guided tutorial, blind challenge, hints, next and persisted full campaign'
  await validate(page);await expect(page.locator('#energy')).toHaveText('0 / 13');
  await expect(page.locator('.slot.failed')).toHaveCount(0);
  await page.locator('#toggleFailure').click();await expect(page.locator('.slot.failed')).toHaveCount(1);
- await page.locator('#advanceMission').click();await page.reload();
+ await page.locator('#advanceMission').click();await expect(page.locator('#awsPicker')).toHaveValue('aws-09');
+ await page.locator('button[data-world=system]').click();await page.reload();
  await expect(page.locator('#worldPicker')).toHaveValue('system');
  await place(page,'queue',4);await place(page,'cache',3);await validate(page);
  await page.locator('#advanceMission').click();
  await place(page,'ctx',4);await place(page,'guard',3);await validate(page);
  await page.locator('#advanceMission').click();await expect(page.locator('#learn')).toBeVisible();
  await page.locator('button[data-mode=interview]').click();await page.locator('#answer').fill('Borrador local de prueba');
- await page.reload();await expect(page.locator('#worldPicker')).toHaveValue('claude');
+ await page.reload();await page.locator('button[data-world=claude]').click();await expect(page.locator('#worldPicker')).toHaveValue('claude');
  await page.locator('button[data-mode=interview]').click();await expect(page.locator('#answer')).toHaveValue('Borrador local de prueba');
- await page.locator('button[data-mode=play]').click();await page.locator('#infoToggle').click();await expect(page.locator('#completionCount')).toHaveText('4 / 4 completadas');
- await page.locator('#closeInfo').click();await page.locator('button[data-world=aws]').click();await page.locator('#reset').click();await place(page,'cache',5);await page.reload();await expect(page.locator('#worldPicker')).toHaveValue('aws');await expect(page.locator('[data-slot="5"]')).toHaveClass(/occupied/);
+ await page.locator('button[data-mode=play]').click();await page.locator('#infoToggle').click();await expect(page.locator('#completionCount')).toHaveText('4 / 33 completadas');
+ await page.locator('#closeInfo').click();await page.locator('button[data-world=aws]').click();await page.locator('#awsPicker').selectOption('aws');await page.locator('#reset').click();await place(page,'cache',5);await page.reload();await expect(page.locator('#worldPicker')).toHaveValue('aws');await expect(page.locator('[data-slot="5"]')).toHaveClass(/occupied/);
  expect(errors).toEqual([]);
 });
 async function placeTutorial(page){
@@ -49,9 +51,10 @@ test('skip tutorial persists, mobile and desktop retain board and hand',async({p
   await expect.poll(async()=>page.evaluate(()=>{const b=document.querySelector('#canvas').getBoundingClientRect(),c=document.querySelector('#cards').getBoundingClientRect();return b.height>=50&&b.top>=0&&c.bottom<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth;})).toBe(true);
  }
  await page.setViewportSize({width:390,height:844});
+ await page.locator('#awsPicker').selectOption('aws');
  await page.locator('#mapView').click();await expect(page.locator('#canvas')).toHaveClass(/map/);
  await place(page,'app',4);await place(page,'cache',5);await validate(page);
- await page.locator('#advanceMission').click();await expect(page.locator('#worldPicker')).toHaveValue('system');
+ await page.locator('#advanceMission').click();await expect(page.locator('#awsPicker')).toHaveValue('aws-09');
 });
 test('small-screen tutorial, keyboard navigation and malformed storage recovery',async({page})=>{
  await page.setViewportSize({width:320,height:568});

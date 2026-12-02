@@ -43,7 +43,11 @@ const relationships={
   'guard:tool':['Ejecución autorizada','Tras la aprobación, el host llama a la herramienta simulada. No se ejecuta una herramienta real.']
  }
 };
-function connectionInfo(world,from,to){
+// Browser uses classic scripts; Node's existing CommonJS tests load the same rules.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const awsCampaignRules=typeof module!=='undefined'?require('./aws-campaign.js'):null;
+function connectionInfo(world,from,to,a,b){
+ const campaign=(awsCampaignRules?.awsRelation|| (typeof awsRelation==='function'?awsRelation:null))?.(world,from,to,a,b);if(campaign)return campaign;
  const item=relationships[world]?.[from+':'+to];return item?{label:item[0],description:item[1],warning:!!item[2]}:null;
 }
 function edgeError(world,nodes,edges,a,b){
@@ -66,7 +70,7 @@ function blueprintEdges(world,nodes,wiring,layout){
   const src=nodes.find(n=>n.id===a),dst=nodes.find(n=>n.id===b),srcSlot=layout.find(s=>s.id===a),dstSlot=layout.find(s=>s.id===b);
   if(!srcSlot||!dstSlot)continue;
   const compatible=(n,slot)=>n&&(!slot.kinds||slot.kinds.includes(n.kind));
-  if(compatible(src,srcSlot)&&compatible(dst,dstSlot)&&connectionInfo(world,src.kind,dst.kind))active.push([a,b]);
+  if(compatible(src,srcSlot)&&compatible(dst,dstSlot)&&connectionInfo(world,src.kind,dst.kind,a,b))active.push([a,b]);
   else pending.push([a,b]);
  }
  return {active,pending};
@@ -80,6 +84,7 @@ function reachable(edges,start,end,blocked=null){
  return false;
 }
 function evaluateMission(world,nodes,edges){
+ const campaign=awsCampaignRules?.AWS_MISSIONS||(typeof AWS_MISSIONS!=='undefined'?AWS_MISSIONS:{});if(campaign[world])return (awsCampaignRules?.evaluateAws||evaluateAws)(world,nodes,edges);
  const links=cleanEdges(world,nodes,edges),invalid=links.length!==edges.length;
  const by=kind=>nodes.filter(n=>n.kind===kind),has=(a,b)=>hasEdge(links,a,b),reach=(a,b,blocked)=>reachable(links,a,b,blocked);
  if(world==='tutorial'){const app=by('app').some(n=>n.id===1),connected=app&&has(0,1);return {checks:[app,connected,connected&&!invalid],failedId:null,capacity:connected?40:0};}

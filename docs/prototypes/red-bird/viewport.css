@@ -348,3 +348,40 @@ html[data-mode=play] .guide .guide-next{flex:none}
 html[data-mode=play] .quick-hint:focus-visible,html[data-mode=play] .info-open:focus-visible{outline:3px solid var(--gold)}
 html[data-mode=play] .terrain-label{font-size:11px}
 .slot-menu{box-shadow:0 6px 14px #0007}
+
+/* AWS campaign picker: native grouped control keeps the board unobstructed. */
+.aws-picker{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width: min(320px,36vw);min-height:36px;font-size:13px}
+.aws-picker:focus-visible{outline:3px solid var(--gold)}
+html[data-aws-campaign=true] .canvas .slot{max-width:15%}
+html[data-aws-campaign=true] .canvas .slot strong{overflow-wrap:anywhere}
+html[data-aws-campaign=true] .canvas .slot small{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.aws-picker{max-width:100%;width:100%;min-height:30px;font-size:12px;padding:3px 6px}html[data-aws-campaign=true] .canvas .slot{min-width:0;max-width:17%}html[data-aws-campaign=true] .canvas .slot strong{font-size:10px}}
+html[data-mode=play][data-aws-campaign=true] .canvas .slot{width:min(var(--aws-slot-width),108px);min-width:0;max-width:var(--aws-slot-width)}
+html[data-mode=play][data-aws-campaign=true] .canvas .slot.occupied .model{max-width:100%}
+html[data-mode=play][data-aws-campaign=true] .cards{justify-content:safe center;overflow-x:auto;padding:2px 0 4px}
+html[data-mode=play][data-aws-campaign=true] .card{min-width:96px;flex-shrink:0}
+html[data-mode=play][data-aws-campaign=true] .slot.empty strong{overflow-wrap:anywhere}
+@media(max-width:760px){
+ html[data-mode=play][data-aws-campaign=true] .card{min-width:74px}
+ html[data-mode=play][data-aws-campaign=true] .canvas .slot strong{font-size:clamp(8px,2.35vw,11px)}
+ html[data-mode=play][data-aws-campaign=true] .canvas .slot .tile-top{font-size:8px}
+ html[data-mode=play][data-aws-campaign=true] .canvas .slot small{display:none}
+}
+@media(max-height:520px) and (min-width:560px) and (orientation:landscape){html[data-mode=play][data-aws-campaign=true] .card{min-width:0}}
+@media(max-width:760px){
+ html[data-mode=play][data-aws-campaign=true] .mission{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center}
+ html[data-mode=play][data-aws-campaign=true] .mission>div:first-child{grid-column:1/-1;min-width:0}
+ html[data-mode=play][data-aws-campaign=true] .mission h1{font-size:clamp(16px,5vw,22px);overflow-wrap:normal}
+ html[data-mode=play][data-aws-campaign=true] .mission-id{font-size:10px;letter-spacing:.04em}
+ html[data-mode=play][data-aws-campaign=true] .aws-picker{max-width:none;min-width:0;width:100%;grid-column:1}
+ html[data-mode=play][data-aws-campaign=true] .mode-picker{grid-column:2}
+}
+@media(min-width:761px){
+ html[data-mode=play][data-aws-campaign=true] .mission>div:first-child{min-width:0;flex:1}
+ html[data-mode=play][data-aws-campaign=true] .mission h1{font-size:clamp(18px,2vw,29px)}
+}
+@media(max-width:420px){
+ html[data-mode=play][data-aws-campaign=true] .card{min-width:90px}
+ html[data-mode=play][data-aws-campaign=true] .card .card-top{flex-shrink:0;height:30px}
+ html[data-mode=play][data-aws-campaign=true] .deck .card strong{font-size:10px;line-height:1.1;min-height:0}
+}

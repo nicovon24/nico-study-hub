@@ -85,3 +85,17 @@ Abrir http://127.0.0.1:8765. `npm test` ejecuta las pruebas puras; `npm run test
 11 pruebas del prototipo, 3 recorridos Playwright automatizados (incluye tutorial, pistas, rechazo, navegación, persistencia, presupuesto, mapa, teclado, almacenamiento corrupto y nueve resoluciones), 7 tests de la app raíz, lint, typecheck y build correctos. Revisión visual Impeccable: 1366×768, 390×844 y tamaños intermedios; se corrigió el tamaño de la leyenda y la elevación del menú. La cuadrícula es un canvas técnico deliberado. No se hizo merge, push, despliegue ni cambio de base de datos.
 
 Revisión independiente final: se corrigieron la recuperación de reintentos y las marcas de finalización sin snapshot válido; cubiertas con regresiones.
+
+## V1.1 — AWS Architecture Campaign
+30 ejercicios accesibles desde **AWS Cloud → Misión AWS**, seis grupos de cinco (Foundations, Scaling & Availability, Data & Storage, Serverless & Integration, Networking & Security, Real World Architecture). La misión 08 conserva el identificador `aws` y la partida de V1.0; las otras 29 usan identificadores `aws-01` … `aws-30`. El tutorial y los otros mundos continúan disponibles. Selección libre, avance secuencial, marcas de completado y borradores de entrevista independientes en el mismo almacenamiento local.
+
+Cada ejercicio tiene caso, roles/requisitos, cartas distractoras, presupuesto, dependencias preconectadas, pistas en dos pasos, evento educativo, Learn con documentación oficial e Interview con pregunta de repaso. Build, Repair, Optimize, Resilience y Compare son orientaciones del caso, no motores separados: el desafío completa un plano esperado (no es un sandbox de arquitectura arbitraria). Las flechas pueden representar configuración, dependencia o tráfico, según su etiqueta. La prueba de tráfico y de caída de instancias muestra unidades ficticias; otros eventos explican el resultado de la arquitectura validada, no predicen el rendimiento real ni ejecutan AWS. Los casos comparativos enseñan cuándo elegir servicios alternativos, sin afirmar que exista una única arquitectura válida para toda situación real.
+
+En pantallas estrechas la mano se desplaza horizontalmente dentro de su panel; el tablero queda visible. Se conservan las vistas 3D y Mapa, las pistas opcionales y el progreso de V1.0.
+
+### Evidencia V1.1
+- Motor y persistencia: 14 pruebas, con solución válida, eliminación individual de cada rol y cada conexión en los 29 planos nuevos, además de la misión 08 original. Escalado y fallo de AZ tienen resultados distintos.
+- Playwright: 5 recorridos, uno completa las 30 misiones desde controles reales y verifica los 30 progresos tras recargar; los restantes comprueban rechazo de cartas, resultados incompletos, borradores separados, Learn, tutorial, otros mundos y tamaños de pantalla.
+- Comprobación visual CLI en 1366×768, 390×844 y 320×568 del diagrama Black Friday; en la última resolución el tablero y la mano están dentro del viewport, con scroll solo en la mano.
+- Los 30 enlaces oficiales responden HTTP 200 (incluidas redirecciones); verificación de conceptos clave con AWS Well-Architected, RDS y guías de integración. No equivale a una certificación oficial del contenido.
+- Aplicación principal: 7 tests, lint, typecheck y build correctos.

@@ -1,0 +1,2 @@
+## Approach
+Use the existing card/slot renderer and pure engine. Each AWS definition supplies a catalog, prewired directed dependencies, requirements, initial placements and an event outcome. Edges describe dependencies or configuration (not necessarily network traffic); validation checks occupied compatible endpoints and required paths. Numbers are game units, not AWS performance claims. Preserve storage key and legacy mission ID; resume and progression use dynamic ordered mission IDs. No real infrastructure interaction.
