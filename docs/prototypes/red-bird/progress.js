@@ -1,0 +1,39 @@
+/* Versioned, browser-local study progress. Never trust stored node IDs or results. */
+const LAB_ORDER=['tutorial','aws','system','claude'];
+function emptyProgress(){return {completed:[],lastWorld:'tutorial',skipped:false,missions:{},drafts:{}};}
+function decodeProgress(raw,worlds,blueprints){
+ const clean=emptyProgress();
+ try{
+  const data=JSON.parse(raw||'null');if(!data||data.version!==1)return clean;
+  clean.lastWorld=LAB_ORDER.includes(data.lastWorld)?data.lastWorld:'tutorial';
+  clean.skipped=data.skipped===true;
+  clean.completed=LAB_ORDER.filter(k=>Array.isArray(data.completed)&&data.completed.includes(k));
+  for(const key of LAB_ORDER){
+   const mission=data.missions?.[key],layout=blueprints[key]?.slots,catalog=worlds[key]?.catalog;
+   if(mission&&Array.isArray(mission.nodes)&&layout&&catalog){
+    let total=0,valid=true;const used=new Set(),nodes=[];
+    for(const n of mission.nodes){
+     const slot=layout.find(s=>s.id===n?.id);
+     if(!slot||used.has(n.id)||!slot.kinds?.includes(n.kind)||n.id!==0&&!Object.hasOwn(catalog,n.kind)){valid=false;break;}
+     used.add(n.id);nodes.push({id:n.id,kind:n.kind});total+=n.id===0?0:catalog[n.kind].cost;
+    }
+    if(valid&&used.has(0)&&total<=worlds[key].budget){
+     const placed=nodes.some(n=>n.id===1&&n.kind==='app');
+     const phase=key==='tutorial'?(placed&&mission.phase===3?3:mission.phase===2?2:1):1;
+     clean.missions[key]={nodes,phase,validated:mission.validated===true,passed:mission.passed===true,showFailure:mission.showFailure===true,hand:key==='tutorial'&&phase<=2&&mission.hand==='app'?'app':null};
+    }
+   }
+   if(typeof data.drafts?.[key]==='string')clean.drafts[key]=data.drafts[key].slice(0,20000);
+  }
+  clean.completed=clean.completed.filter(k=>Object.hasOwn(clean.missions,k));
+ }catch{return emptyProgress();}
+ return clean;
+}
+function encodeProgress(data){return JSON.stringify({version:1,...data});}
+function resumeWorld(data){
+ const latest=data.missions?.[data.lastWorld];
+ if(data.lastWorld!=='tutorial'&&(!data.completed.includes(data.lastWorld)||latest?.validated===false||latest?.passed===false))return data.lastWorld;
+ if(!data.skipped&&!data.completed.includes('tutorial')&&data.lastWorld==='tutorial')return 'tutorial';
+ return LAB_ORDER.slice(1).find(k=>!data.completed.includes(k))||(data.lastWorld==='tutorial'?'aws':data.lastWorld);
+}
+if(typeof module!=='undefined')module.exports={decodeProgress,resumeWorld,encodeProgress};

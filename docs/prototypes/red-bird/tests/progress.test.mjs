@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import progress from '../progress.js';
+const {decodeProgress,resumeWorld,encodeProgress}=progress;
+const worlds={tutorial:{budget:5,catalog:{app:{cost:3}}},aws:{budget:13,catalog:{app:{cost:3}}},system:{budget:4,catalog:{cache:{cost:2}}},claude:{budget:5,catalog:{guard:{cost:2}}}};
+const blueprints=Object.fromEntries(Object.entries(worlds).map(([key,value])=>[key,{slots:[{id:0,kinds:['source']},{id:1,kinds:Object.keys(value.catalog)}]}]));
+test('fresh and completed tutorial resume appropriately',()=>{
+ assert.equal(resumeWorld(decodeProgress(null,worlds,blueprints)),'tutorial');
+ assert.equal(resumeWorld({completed:['tutorial'],lastWorld:'tutorial',skipped:false}),'aws');
+ assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false}),'system');
+ assert.equal(resumeWorld({completed:[],lastWorld:'tutorial',skipped:true}),'aws');
+ assert.equal(resumeWorld({completed:['tutorial','aws','system','claude'],lastWorld:'claude',skipped:false}),'claude');
+});
+test('roundtrip valid architecture and drafts, discard malformed data',()=>{
+ const data={completed:['tutorial'],lastWorld:'aws',skipped:false,missions:{aws:{nodes:[{id:0,kind:'source'},{id:1,kind:'app'}],phase:1,validated:true}},drafts:{aws:'Respuesta'}};
+ const decoded=decodeProgress(encodeProgress(data),worlds,blueprints);
+ assert.deepEqual(decoded.missions.aws.nodes,data.missions.aws.nodes);
+ assert.equal(decoded.drafts.aws,'Respuesta');
+ assert.equal(decoded.missions.aws.validated,true);
+ assert.equal(resumeWorld(decodeProgress('{oops',worlds,blueprints)),'tutorial');
+ const broken=decodeProgress(JSON.stringify({version:1,missions:{aws:{nodes:[{id:0,kind:'source'},{id:1,kind:'bad'}]}}}),worlds,blueprints);
+ assert.equal(broken.missions.aws,undefined);
+});
+test('corrupt completion claims with no valid snapshot are ignored; unfinished retries resume',()=>{
+ const corrupt=decodeProgress(JSON.stringify({version:1,lastWorld:'tutorial',completed:['tutorial','aws','system','claude'],missions:{}}),worlds,blueprints);
+ assert.deepEqual(corrupt.completed,[]);
+ assert.equal(resumeWorld(corrupt),'tutorial');
+ assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false,missions:{aws:{validated:false}}}),'aws');
+ assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false,missions:{aws:{validated:true,passed:false}}}),'aws');
+});
