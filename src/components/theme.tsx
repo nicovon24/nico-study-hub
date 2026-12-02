@@ -20,5 +20,5 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = next ? "dark" : "light";
     localStorage.setItem("study-theme", next ? "dark" : "light");
   }
-  return <button className="secondary" type="button" aria-label="Cambiar tema" onClick={toggle}>◐ Tema</button>;
+  return <button className="secondary" type="button" aria-label="Cambiar tema" title="Cambiar tema" onClick={toggle}>◐</button>;
 }

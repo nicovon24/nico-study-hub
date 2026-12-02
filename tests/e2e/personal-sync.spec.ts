@@ -8,7 +8,13 @@ test("guest favorites, custom architecture and SVG export",async({page})=>{
  const lab=page.frameLocator("iframe");
  await lab.locator("#skipTutorial").click();
  await lab.locator("#awsPicker").selectOption("aws-04");
+ await expect(lab.locator(".mission-title-row #favoriteMission")).toBeVisible();
  await lab.locator("#favoriteMission").click();
+ await expect(lab.locator("#favoriteMission")).toHaveAttribute("aria-pressed","true");
+ await lab.locator("#awsPicker").selectOption("aws-05");
+ await expect(lab.locator("#favoriteMission")).toHaveAttribute("aria-pressed","false");
+ await lab.locator("#awsPicker").selectOption("aws-04");
+ await expect(lab.locator("#favoriteMission")).toHaveAttribute("aria-pressed","true");
  await lab.locator("#saveArchitecture").click();
  await lab.locator("#planName").fill("Mi diagrama único");
  await lab.locator("#savePlanForm button[type=submit]").click();
