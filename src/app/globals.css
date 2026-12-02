@@ -120,7 +120,7 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
 /* Full-viewport study lab; its game styles remain isolated from the quiz UI. */
 .architecture-game { height:100dvh; display:flex; flex-direction:column; overflow:hidden; background:#0d1726; color:#e7eef8; }
 .architecture-game-bar { min-height:36px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:4px 14px; gap:8px; font-size:12px; background:#142238; border-bottom:1px solid #30485e; }
-.architecture-game-bar a { font-weight:700; padding:4px 0; }
+.architecture-game-bar a { font-weight:700; display:inline-flex; align-items:center; min-height:36px; padding:4px 10px; border:1px solid #405b74; border-radius:7px; background:#20354d; white-space:nowrap; }
 .architecture-game-bar a:hover { color:#f8c46b; }
 .architecture-game-bar span { color:#a9bdd1; text-align:right; }
 .architecture-game-frame { border:0; display:block; width:100%; flex:1; min-height:0; background:#0d1726; }

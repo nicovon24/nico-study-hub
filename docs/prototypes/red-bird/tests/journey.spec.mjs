@@ -25,16 +25,17 @@ test('guided tutorial, blind challenge, hints, next and persisted full campaign'
  await expect(page.locator('.slot.failed')).toHaveCount(0);
  await page.locator('#toggleFailure').click();await expect(page.locator('.slot.failed')).toHaveCount(1);
  await page.locator('#advanceMission').click();await expect(page.locator('#awsPicker')).toHaveValue('aws-09');
+ await page.locator('#previousMission').click();await expect(page.locator('#awsPicker')).toHaveValue('aws');await expect(page.locator('#boardStatus')).toHaveText('Misión resuelta');
  await page.locator('button[data-world=system]').click();await page.locator('#systemPicker').selectOption('system');await page.reload();
  await expect(page.locator('#worldPicker')).toHaveValue('system');
  await place(page,'queue',4);await place(page,'cache',3);await validate(page);
- await page.locator('#advanceMission').click();await page.locator('button[data-world=claude]').click();
- await place(page,'ctx',4);await place(page,'guard',3);await validate(page);
- await page.locator('#advanceMission').click();await expect(page.locator('#learn')).toBeVisible();
+ await page.locator('#advanceMission').click();await expect(page.locator('#systemPicker')).toHaveValue('sd-20');
+ await page.locator('#previousMission').click();await expect(page.locator('#systemPicker')).toHaveValue('system');
+ await expect(page.locator('#boardStatus')).toHaveText('Misión resuelta');
  await page.locator('button[data-mode=interview]').click();await page.locator('#answer').fill('Borrador local de prueba');
- await page.reload();await page.locator('button[data-world=claude]').click();await expect(page.locator('#worldPicker')).toHaveValue('claude');
+ await page.reload();await page.locator('button[data-world=system]').click();await page.locator('#systemPicker').selectOption('system');
  await page.locator('button[data-mode=interview]').click();await expect(page.locator('#answer')).toHaveValue('Borrador local de prueba');
- await page.locator('button[data-mode=play]').click();await page.locator('#infoToggle').click();await expect(page.locator('#completionCount')).toHaveText('4 / 92 completadas');
+ await page.locator('button[data-mode=play]').click();await page.locator('#infoToggle').click();await expect(page.locator('#completionCount')).toHaveText('1 / 60 System Design completadas');
  await page.locator('#closeInfo').click();await page.locator('button[data-world=aws]').click();await page.locator('#awsPicker').selectOption('aws');await page.locator('#reset').click();await place(page,'cache',5);await page.reload();await expect(page.locator('#worldPicker')).toHaveValue('aws');await expect(page.locator('[data-slot="5"]')).toHaveClass(/occupied/);
  expect(errors).toEqual([]);
 });
@@ -72,4 +73,10 @@ test('small-screen tutorial, keyboard navigation and malformed storage recovery'
  await page.locator('#nextMission').click();
  await expect(page.locator('#worldPicker')).toHaveValue('aws');
  await expect.poll(async()=>page.evaluate(()=>document.querySelector('#cards').getBoundingClientRect().bottom<=innerHeight+1)).toBe(true);
+});
+
+test('Claude is hidden and old saves resume into an available world',async({page})=>{
+ await page.goto('/');await page.evaluate(()=>localStorage.setItem('red-bird-lab:v1',JSON.stringify({version:1,lastWorld:'claude',skipped:true,completed:[],missions:{},drafts:{claude:'previous note'}})));await page.reload();
+ await expect(page.locator('#worldPicker')).toHaveValue('aws');await expect(page.locator('button[data-world=claude]')).toHaveCount(0);await expect(page.locator('#worldPicker option[value=claude]')).toHaveCount(0);
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('red-bird-lab:v1')).drafts.claude)).toBe('previous note');
 });

@@ -10,7 +10,7 @@ export default function ArchitectureGamePage() {
   return (
     <main className="architecture-game">
       <header className="architecture-game-bar">
-        <Link href="/dashboard" aria-label="Volver a Nico Study Hub">← Study Hub</Link>
+        <Link href="/dashboard" aria-label="Volver a Nico Study Hub">← Volver al Dashboard</Link>
         <span>Architecture Game · 90 misiones</span>
       </header>
       <iframe

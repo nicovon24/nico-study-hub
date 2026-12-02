@@ -9,7 +9,7 @@ test('fresh and completed tutorial resume appropriately',()=>{
  assert.equal(resumeWorld({completed:['tutorial'],lastWorld:'tutorial',skipped:false}),'aws');
  assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false}),'system');
  assert.equal(resumeWorld({completed:[],lastWorld:'tutorial',skipped:true}),'aws');
- assert.equal(resumeWorld({completed:['tutorial','aws','system','claude'],lastWorld:'claude',skipped:false}),'claude');
+ assert.equal(resumeWorld({completed:['tutorial','aws','system','claude'],lastWorld:'claude',skipped:false}),'aws');
 });
 test('roundtrip valid architecture and drafts, discard malformed data',()=>{
  const data={completed:['tutorial'],lastWorld:'aws',skipped:false,missions:{aws:{nodes:[{id:0,kind:'source'},{id:1,kind:'app'}],phase:1,validated:true}},drafts:{aws:'Respuesta'}};
@@ -27,4 +27,9 @@ test('corrupt completion claims with no valid snapshot are ignored; unfinished r
  assert.equal(resumeWorld(corrupt),'tutorial');
  assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false,missions:{aws:{validated:false}}}),'aws');
  assert.equal(resumeWorld({completed:['tutorial','aws'],lastWorld:'aws',skipped:false,missions:{aws:{validated:true,passed:false}}}),'aws');
+});
+
+test('hidden Claude progress remains preserved but never resumes into Claude',()=>{
+ const data=decodeProgress(encodeProgress({completed:['claude'],lastWorld:'claude',skipped:true,missions:{claude:{nodes:[{id:0,kind:'source'},{id:1,kind:'guard'}],validated:true,passed:true}},drafts:{claude:'saved'}}),worlds,blueprints);
+ assert.equal(data.drafts.claude,'saved');assert.ok(data.completed.includes('claude'));assert.equal(resumeWorld(data),'aws');
 });

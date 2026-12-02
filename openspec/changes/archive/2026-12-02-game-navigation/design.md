@@ -1,0 +1,1 @@
+Keep the isolated lab route and current selectors. Previous mission uses the same campaign order and snapshot mechanism as Next. The hidden Claude definition remains readable by the saved-progress decoder, but is excluded from playable order and selected navigation. No database changes.

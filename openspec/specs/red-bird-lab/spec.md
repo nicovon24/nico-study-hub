@@ -56,3 +56,12 @@ The study application SHALL expose Architecture Game navigation and serve both c
 #### Scenario: Open the game
 - **WHEN** a learner opens Architecture Game from navigation
 - **THEN** the game loads its assets and both campaigns are playable without leaving the application origin.
+
+### Requirement: Accessible game navigation
+The lab SHALL provide a clear return to the Study Hub and allow the learner to return to the previous campaign mission without losing its state. Only tutorial, AWS and System Design SHALL be selectable.
+#### Scenario: Return after advancing
+- **WHEN** a learner advances then selects the previous mission
+- **THEN** the previous architecture and completion state are restored.
+#### Scenario: Hidden unfinished module
+- **WHEN** an old save has Claude as its last mission
+- **THEN** the lab resumes an available mission without deleting the saved Claude data.

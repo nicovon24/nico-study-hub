@@ -1,0 +1,3 @@
+- [x] Implement previous mission and explicit Dashboard return.
+- [x] Hide Claude in both desktop and mobile, prevent restoring into it.
+- [x] Verify browser navigation, storage, and existing controls.
