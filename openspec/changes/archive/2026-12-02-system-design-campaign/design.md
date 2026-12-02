@@ -1,0 +1,2 @@
+## Design
+Reuse scenario builder, card catalog, graph rules, progress and browser UI. New System Design catalog is declarative, with dependency-specific labels, requirements, hints, simulated outcomes and review questions. Preserve legacy system scenario ID. Next.js owns the entry route and navigation; keep the stable game isolated from the quiz app, with allowlisted static assets and browser-local progress. A React rewrite or Prisma-backed game analytics is a future increment.

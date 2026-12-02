@@ -6,15 +6,16 @@
     "node": "^24.11.0 || >=26.0.0"
   },
   "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
+    "dev": "npm run prepare:game && next dev",
+    "build": "npm run prepare:game && prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "prisma:validate": "prisma validate",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "prepare:game": "node scripts/prepare-red-bird.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -24,7 +25,8 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "recharts": "^3.11.3",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",

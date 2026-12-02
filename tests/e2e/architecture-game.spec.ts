@@ -1,0 +1,46 @@
+import { test, expect } from "@playwright/test";
+
+test("Next.js serves the two architecture campaigns and preserves local progress", async ({page}) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/architecture-game");
+  await expect(page.getByRole("link",{name:"Volver a Nico Study Hub"})).toBeVisible();
+  const lab = page.frameLocator('iframe[title^="Red Bird Lab"]');
+  await lab.locator("#skipTutorial").click();
+  await expect(lab.locator("#awsPicker option")).toHaveCount(30);
+  await lab.locator('button[data-world="system"]').click();
+  await expect(lab.locator("#systemPicker option")).toHaveCount(60);
+  await lab.locator("#systemPicker").selectOption("sd-01");
+  for (const [kind,id] of [["web","1"],["app","2"],["pg","3"]]) {
+    await lab.locator(`[data-card="${kind}"]`).click();
+    await lab.locator(`[data-slot="${id}"]`).click();
+  }
+  await lab.locator("#simulate").click();
+  await expect(lab.locator("#boardStatus")).toHaveText("Misión resuelta");
+  await lab.locator("#infoToggle").click();
+  await expect(lab.locator("#completionCount")).toHaveText("1 / 60 System Design completadas");
+  const downloadPromise=page.waitForEvent("download");
+  await lab.locator("#exportProgress").click();
+  const download=await downloadPromise;
+  expect(download.suggestedFilename()).toBe("red-bird-progress.json");
+  await lab.locator("#closeInfo").click();
+  await page.reload();
+  await lab.locator('button[data-world="system"]').click();
+  await expect(lab.locator('#systemPicker option[value="sd-01"]')).toContainText("✓");
+  // Simulate a fresh browser origin, then restore the exported file locally.
+  const backupPath = await download.path();
+  expect(backupPath).toBeTruthy();
+  await page.evaluate(() => localStorage.removeItem("red-bird-lab:v1"));
+  await page.reload();
+  await lab.locator("#skipTutorial").click();
+  await lab.locator("#infoToggle").click();
+  await lab.locator("#progressFile").setInputFiles(backupPath!);
+  await lab.locator('button[data-world="system"]').click();
+  await expect(lab.locator('#systemPicker option[value="sd-01"]')).toContainText("✓");
+  await page.setViewportSize({width:390,height:844});
+  await lab.locator("#systemPicker").selectOption("sd-58");
+  await expect(lab.locator("#canvas")).toBeVisible();
+  await expect(lab.locator("#cards")).toBeVisible();
+  await expect.poll(async()=>lab.locator("#canvas").evaluate(el=>el.getBoundingClientRect().height)).toBeGreaterThan(50);
+  expect(errors).toEqual([]);
+});

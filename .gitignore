@@ -16,3 +16,6 @@ src/generated/
 *.log
 .DS_Store
 .vercel
+
+# Generated, allowlisted public game assets
+/public/architecture-game/lab/

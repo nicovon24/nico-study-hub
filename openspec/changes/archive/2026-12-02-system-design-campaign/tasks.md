@@ -1,0 +1,3 @@
+- [x] Deliver 60 System Design missions and independent progress.
+- [x] Verify all solutions, invalid placements, and navigation via Playwright.
+- [x] Integrate the verified game in Next.js, verify production build and route locally.

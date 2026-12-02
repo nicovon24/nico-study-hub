@@ -116,3 +116,11 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
   .exam-advance { padding:8px;font-size:.78rem; }
 }
 @media(max-height:550px){ .quiz-exam .quiz-content{padding:10px 14px;gap:7px;} .quiz-exam .option{min-height:44px;padding:8px 10px;} .quiz-exam .quiz-footer{padding:5px 8px;} }
+
+/* Full-viewport study lab; its game styles remain isolated from the quiz UI. */
+.architecture-game { height:100dvh; display:flex; flex-direction:column; overflow:hidden; background:#0d1726; color:#e7eef8; }
+.architecture-game-bar { min-height:36px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:4px 14px; gap:8px; font-size:12px; background:#142238; border-bottom:1px solid #30485e; }
+.architecture-game-bar a { font-weight:700; padding:4px 0; }
+.architecture-game-bar a:hover { color:#f8c46b; }
+.architecture-game-bar span { color:#a9bdd1; text-align:right; }
+.architecture-game-frame { border:0; display:block; width:100%; flex:1; min-height:0; background:#0d1726; }

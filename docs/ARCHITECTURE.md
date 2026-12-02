@@ -35,3 +35,6 @@ Estructura mínima: src/app, src/components, src/features/{quiz,progress,analyti
 El usuario pidió no tener autenticación de aplicación. La URL pública sirve el dashboard; la identidad anónima se genera automáticamente y aísla registros por navegador. No hay sincronización entre navegadores. La protección existente de Vercel se conserva donde aplica.
 
 CatalogArtifact replica JSON privado versionado para despliegue desde el repositorio público; manifiesto SHA-256. Los enlaces privados Notion no se muestran en el sitio público.
+
+## Red Bird Lab — rama experimental
+La ruta App Router `/architecture-game` es la entrada a los 90 escenarios educativos AWS/System Design (más tutorial y ejemplo Claude). El tablero HTML existente se conserva aislado mediante un iframe same-origin; los assets son generados desde `docs/prototypes/red-bird` con una lista explícita en `scripts/prepare-red-bird.mjs`, sin preguntas privadas, código de pruebas ni datos del entorno. El estado de juego y borradores siguen siendo locales al navegador, con exportación/importación manual para migrar de origen. No se persiste nada de este módulo en Prisma ni se alteran sus modelos; seguimiento integrado de analytics y una reescritura React son incrementos futuros. No desplegar esta rama sin autorización.
