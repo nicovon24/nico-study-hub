@@ -1,5 +1,5 @@
 /* Versioned, browser-local study progress. Never trust stored node IDs or results. */
-const LAB_ORDER=['tutorial',...(typeof AWS_ORDER!=='undefined'?AWS_ORDER:['aws']),'system','claude'];
+const LAB_ORDER=['tutorial',...(typeof AWS_ORDER!=='undefined'?AWS_ORDER:['aws']),...(typeof SYSTEM_ORDER!=='undefined'?SYSTEM_ORDER:['system']),'claude'];
 function emptyProgress(){return {completed:[],lastWorld:'tutorial',skipped:false,missions:{},drafts:{}};}
 function decodeProgress(raw,worlds,blueprints){
  const clean=emptyProgress();
@@ -30,6 +30,14 @@ function decodeProgress(raw,worlds,blueprints){
  }catch{return emptyProgress();}
  return clean;
 }
+// Imported progress never overwrites an existing draft or completed snapshot.
+function mergeProgress(current,incoming){
+ const missions={...incoming.missions,...current.missions};
+ for(const id of incoming.completed){
+  if(!current.completed.includes(id)&&incoming.missions[id])missions[id]=incoming.missions[id];
+ }
+ return {completed:[...new Set([...current.completed,...incoming.completed])],lastWorld:incoming.lastWorld,skipped:current.skipped||incoming.skipped,missions,drafts:{...incoming.drafts,...current.drafts}};
+}
 function encodeProgress(data){return JSON.stringify({version:1,...data});}
 function resumeWorld(data){
  const latest=data.missions?.[data.lastWorld];
@@ -37,4 +45,4 @@ function resumeWorld(data){
  if(!data.skipped&&!data.completed.includes('tutorial')&&data.lastWorld==='tutorial')return 'tutorial';
  return LAB_ORDER.slice(1).find(k=>!data.completed.includes(k))||(data.lastWorld==='tutorial'?'aws':data.lastWorld);
 }
-if(typeof module!=='undefined')module.exports={decodeProgress,resumeWorld,encodeProgress};
+if(typeof module!=='undefined')module.exports={decodeProgress,resumeWorld,encodeProgress,mergeProgress};

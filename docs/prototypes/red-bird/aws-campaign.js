@@ -7,27 +7,12 @@ const AWS_MISSIONS={};
 const AWS_MODES=['Build','Build','Repair','Build','Build','Build','Resilience','Resilience','Resilience','Compare','Compare','Compare','Optimize','Build','Compare','Build','Resilience','Build','Compare','Build','Compare','Build','Build','Repair','Repair','Resilience','Build','Optimize','Build','Build'];
 const AWS_SOURCES=['Usuarios','Visitantes','Cliente DNS','Usuarios','Salida VPC','Usuarios','Usuarios','Usuarios','Usuarios','Usuarios','Usuarios','Usuarios','Usuarios','Usuarios','Trabajo','Cliente API','Productor','Productor','Eventos','Orden','Red interna','Red privada','Usuarios','Workload','Cuenta AWS','Compradores','Subida','Productores','Dispositivos','Pregunta'];
 const AWS_ORDER=Array.from({length:30},(_,i)=>i===7?'aws':'aws-'+String(i+1).padStart(2,'0'));
-const tone={compute:'#ffb46d',balance:'#60c7ed',data:'#c3a0ff',cache:'#66d7ae',queue:'#60c7ed',guard:'#66d7ae',model:'#ffb46d'};
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const awsBuilder=typeof module!=='undefined'?require('./scenario-rules.js'):{buildScenario,scenarioRelation,evaluateScenario};
 function mission(n,title,brief,roles,links,distractors,event,lesson,question,ref,initial=[]){
- const id=AWS_ORDER[n-1], catalog={};
- for(const kind of [...new Set([...roles.map(r=>r[0]),...distractors])].sort()){
-  const [name,icon,cost,desc]=AWS_SERVICES[kind];catalog[kind]={name,icon,cost,desc,tone:tone[icon]};
- }
- const cols=roles.length<=3?roles.length+1:4;
- const slots=[{id:0,x:10,y:50,label:'Entrada / contexto',kinds:['source']},...roles.map(([kind,label],i)=>{
-  const col=roles.length<=3?i+1:1+i%3,row=roles.length<=3?0:Math.floor(i/3);
-  return {id:i+1,x:10+col*80/(cols-1),y:roles.length<=3?50:row===0?24:76,label,kinds:[kind],required:true};
- })];
- // Arrange by dependency depth, retaining branches on separate rows.
- const depth={0:0};
- for(let pass=0;pass<slots.length;pass++)for(const [a,b] of links)if(depth[a]!==undefined)depth[b]=Math.max(depth[b]||0,depth[a]+1);
- const maxDepth=Math.max(...Object.values(depth),1);
- const groups={};
- for(const slot of slots){const d=depth[slot.id]??0;(groups[d]??=[]).push(slot);}
- for(const [d,group] of Object.entries(groups))group.forEach((slot,i)=>{slot.x=10+Number(d)*80/maxDepth;slot.y=group.length===1?50:group.length===2?25+i*50:15+i*70/(group.length-1);});
- const relationships=Object.fromEntries(links.map(([a,b,label])=>[a+':'+b,label]));
- AWS_MISSIONS[id]={id:'AWS · '+AWS_GROUPS[Math.floor((n-1)/5)]+' · '+String(n).padStart(2,'0')+' · '+AWS_MODES[n-1],title,desc:brief,zone:'AWS · Arquitectura simulada',brief,budget:roles.reduce((s,[kind])=>s+catalog[kind].cost,0)+1,source:AWS_SOURCES[n-1],catalog,initial:[],start:initial.map(i=>({id:i,kind:roles[i-1][0]})),requirements:roles.map(([,label])=>label).concat('Dependencias completas y presupuesto respetado'),hint:'Revisá qué función debe cumplir el espacio pendiente.',learn:lesson,question,reference:'https://docs.aws.amazon.com/'+ref,event,blueprint:{slots,wiring:links.map(([a,b])=>[a,b]),relationships}};
+ AWS_MISSIONS[AWS_ORDER[n-1]]=awsBuilder.buildScenario(AWS_SERVICES,{id:'AWS · '+AWS_GROUPS[Math.floor((n-1)/5)]+' · '+String(n).padStart(2,'0')+' · '+AWS_MODES[n-1],zone:'AWS · Arquitectura simulada',source:AWS_SOURCES[n-1]},title,brief,roles,links,distractors,event,lesson,question,'https://docs.aws.amazon.com/'+ref,initial);
 }
+
 mission(1,'Publicar una aplicación web','Una aplicación dinámica necesita ejecutar código y recibir solicitudes de usuarios.',[['ec2','Servidor de aplicaciones']],[[0,1,'HTTP(S)']],['s3','rds'],'Solicitud web: el servidor ejecuta la aplicación y entrega una respuesta.','EC2 ofrece control del sistema operativo; el equipo administra parches y capacidad. S3 no ejecuta código de servidor.','¿Cuándo elegirías EC2 en lugar de Lambda?','AWSEC2/latest/UserGuide/concepts.html');
 mission(2,'Hosting estático global','Entregar archivos estáticos desde edge con origen privado y sin servidores propios.',[['cf','Distribución edge'],['s3','Origen de objetos privado']],[[0,1,'HTTPS'],[1,2,'Origen OAC']],['ec2','efs'],'Cache miss: CloudFront consulta S3; las siguientes solicitudes pueden ser cache hits.','Usá un origen REST de S3 con Origin Access Control y bloqueo de acceso público. No confundas este patrón con el endpoint website de S3.','¿Qué sucede cuando vence el TTL?','AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html');
 mission(3,'Dominio HTTPS','Publicar una aplicación con nombre DNS y certificado TLS administrado en el balanceador.',[['dns','Resolución DNS'],['alb','Entrada HTTPS'],['acm','Certificado TLS'],['ec2','Target de aplicación']],[[0,1,'Consulta DNS'],[1,2,'Alias'],[2,3,'Certificado asociado'],[2,4,'HTTP(S) target']],['nat','s3'],'Una resolución DNS devuelve el destino; el listener negocia TLS con el certificado y reenvía al target.','DNS no transporta tráfico de aplicación. ACM se asocia al listener ALB; el enlace representa configuración, no una solicitud a ACM.','¿Dónde termina TLS y cómo protegerías el tramo al target?','elasticloadbalancing/latest/application/create-https-listener.html',[1,4]);
@@ -57,24 +42,14 @@ mission(27,'Procesar imágenes','Subidas de objetos deben generar trabajos de tr
 mission(28,'Streaming de datos','Recibir registros continuos y persistir datos procesados para análisis posterior.',[['kinesis','Stream de registros'],['lambda','Consumidor de lotes'],['s3','Lago de objetos']],[[0,1,'PutRecords'],[1,2,'Leer lotes'],[2,3,'Escribir objetos']],['sqs','rds'],'El consumidor se atrasa: aumenta la edad de registros pendientes hasta recuperar ritmo.','Kinesis mantiene registros durante la retención configurada; las claves de partición afectan distribución y orden. Considerá backpressure y reintentos.','¿Qué distingue un stream de una cola de trabajo?','streams/latest/dev/introduction.html');
 mission(29,'Telemetría IoT','Dispositivos publican lecturas MQTT; una regla deriva eventos a procesamiento y persistencia.',[['iot','Broker MQTT'],['lambda','Procesamiento de regla'],['dynamo','Estado por dispositivo']],[[0,1,'MQTT / TLS'],[1,2,'Rule action'],[2,3,'PutItem']],['api','ebs'],'Un dispositivo reconecta y reenvía una medición; el procesamiento deduplica por identificador de evento.','IoT Core autentica dispositivos y enruta mensajes por reglas. DynamoDB conserva estado consultable por clave; políticas de dispositivo limitan tópicos.','¿Cómo manejarías mensajes duplicados o fuera de orden?','iot/latest/developerguide/iot-rules.html');
 mission(30,'RAG con documentos','Un asistente debe responder con contexto recuperado de documentos, no solo conocimiento del modelo.',[['lambda','Orquestación de consulta'],['bedrock','Modelo de embeddings / generación'],['search','Índice vectorial'],['s3','Documentos de referencia'],['lambda','Pipeline de ingesta']],[[0,1,'Pregunta'],[1,2,'Embedding / generación'],[1,3,'Búsqueda vectorial'],[4,5,'Leer y fragmentar'],[5,2,'Crear embeddings'],[5,3,'Indexar vectores']],['rds','cache'],'La consulta recupera fragmentos relevantes y los incorpora al contexto del modelo; si no hay evidencia suficiente, no garantiza una respuesta correcta.','La ingesta abstrae un pipeline que extrae, fragmenta, genera embeddings e indexa documentos. OpenSearch recupera contexto; Bedrock genera. RAG no elimina alucinaciones.','¿Cómo evaluarías recuperación y fidelidad de la respuesta?','bedrock/latest/userguide/knowledge-base.html');
-function awsRelation(id,from,to,fromId,toId){
- const m=AWS_MISSIONS[id];if(!m)return null;
- const b=m.blueprint;const edge=b.wiring.find(([x,y])=>(fromId===undefined||x===fromId&&y===toId)&&b.slots.find(s=>s.id===x).kinds.includes(from)&&b.slots.find(s=>s.id===y).kinds.includes(to));
- return edge?{label:b.relationships[edge.join(':')],description:'Dependencia prevista: '+b.relationships[edge.join(':')]}:null;
-}
+function awsRelation(id,...args){return awsBuilder.scenarioRelation(AWS_MISSIONS[id],...args);}
 function evaluateAws(id,nodes,edges){
- const m=AWS_MISSIONS[id],b=m.blueprint;
- const filled=s=>nodes.some(n=>n.id===s.id&&s.kinds.includes(n.kind));
- const spend=nodes.reduce((total,n)=>total+(m.catalog[n.kind]?.cost||0),0);
- const connected=b.wiring.every(([a,c])=>edges.some(([x,y])=>x===a&&y===c));
- const checks=[...b.slots.filter(s=>s.required).map(filled),connected&&edges.length===b.wiring.length&&spend<=m.budget&&nodes.length===b.slots.length&&filled(b.slots[0])];
- const passed=checks.every(Boolean);
- const event=passed?m.event:'Evento no superado: '+m.requirements[checks.indexOf(false)]+'.';
+ const base=awsBuilder.evaluateScenario(AWS_MISSIONS[id],nodes,edges),passed=base.checks.every(Boolean);
  // Capacity and incident outcomes are deliberately game abstractions, not real AWS guarantees.
  const healthyTargets=nodes.filter(n=>n.kind==='ec2'&&edges.some(([a,b])=>a===1&&b===n.id));
  const incident=id==='aws-09'?{failedId:healthyTargets[0]?.id??null,normalCapacity:healthyTargets.length*40,capacity:Math.max(0,healthyTargets.length-1)*40}:null;
  const scaling=id==='aws-07'?{normalCapacity:40,capacity:40+40*Number(nodes.some(n=>n.kind==='asg')&&nodes.some(n=>n.kind==='cw'))}:null;
  const metrics=passed?(incident||scaling|| (id==='aws-06'?{normalCapacity:80,capacity:80}:{})):{};
- return {checks,failedId:null,event,spent:spend,...metrics};
+ return {...base,...metrics};
 }
 if(typeof module!=='undefined')module.exports={AWS_ORDER,AWS_MISSIONS,AWS_GROUPS,awsRelation,evaluateAws};

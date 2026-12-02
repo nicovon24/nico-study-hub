@@ -39,5 +39,5 @@ test('dense board, wrong placement, incomplete results, and per-mission drafts',
  await page.locator('#awsPicker').selectOption('aws-30');
  await page.locator('#modePicker').selectOption('interview');await expect(page.locator('#answer')).toHaveValue('');
  await page.locator('#awsPicker').selectOption('aws-26');await page.locator('#modePicker').selectOption('interview');await expect(page.locator('#answer')).toHaveValue('Pico y escalado');
- await page.locator('button[data-mode=learn]').click();await expect(page.getByRole('link',{name:/Documentación oficial/})).toBeVisible();
+ await page.locator('button[data-mode=learn]').click();await expect(page.getByRole('link',{name:/Material de referencia/})).toBeVisible();
 });

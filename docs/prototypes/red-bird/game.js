@@ -11,10 +11,15 @@ const blueprints={
  system:{slots:[{id:0,x:14,y:29,label:'Cliente',kinds:['source']},{id:1,x:43,y:29,label:'API',kinds:['api'],required:true},{id:2,x:80,y:28,label:'Datos persistentes',kinds:['db'],required:true},{id:3,x:80,y:73,label:'Caché',kinds:['cache'],required:true},{id:4,x:43,y:74,label:'Cola opcional',kinds:['queue']}],wiring:[[0,1],[1,2],[1,3],[1,4]]},
  claude:{slots:[{id:0,x:11,y:29,label:'Usuario',kinds:['source']},{id:1,x:36,y:29,label:'Asistente',kinds:['model'],required:true},{id:3,x:61,y:29,label:'Aprobación humana',kinds:['guard'],required:true},{id:2,x:86,y:29,label:'Herramienta',kinds:['tool'],required:true},{id:4,x:36,y:74,label:'Contexto opcional',kinds:['ctx']}],wiring:[[0,1],[1,3],[3,2],[1,4]]}
 };
-Object.assign(worlds,AWS_MISSIONS);
+Object.assign(worlds,AWS_MISSIONS,SYSTEM_MISSIONS);
+Object.assign(worlds.system,{id:'SYSTEM DESIGN · Caching · 19',reference:'https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside'});
 Object.assign(worlds.aws,{id:'AWS · Scaling & Availability · 08 · Resilience',reference:'https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html'});
-for(const [id,mission] of Object.entries(AWS_MISSIONS))blueprints[id]=mission.blueprint;
+for(const [id,mission] of Object.entries({...AWS_MISSIONS,...SYSTEM_MISSIONS}))blueprints[id]=mission.blueprint;
 const isAws=id=>AWS_ORDER.includes(id);
+const isSystem=id=>SYSTEM_ORDER.includes(id);
+const worldFamily=id=>isAws(id)?'aws':isSystem(id)?'system':id;
+const scenario=id=>AWS_MISSIONS[id]||SYSTEM_MISSIONS[id];
+const firstSystem=()=>SYSTEM_ORDER.find(id=>!completed.has(id))||SYSTEM_ORDER[0];
 const firstAws=()=>AWS_ORDER.find(id=>!completed.has(id))||AWS_ORDER[0];
 const family={client:'Entrada',compute:'Compute',balance:'Networking',data:'Database',cache:'Cache',tool:'Tool',model:'AI model',guard:'Control',queue:'Messaging'};
 const guideTitles=['Elegí el servicio EC2','Colocá EC2 en el espacio marcado','Validá tu primera arquitectura','¡Primera misión completada!'];
@@ -44,7 +49,7 @@ function hintDetails(){
  const target=slots().find(s=>s.id===selected&&s.id!==0&&!nodes.some(n=>n.id===s.id))||slots().find(s=>s.id===hintTarget&&!nodes.some(n=>n.id===s.id))||slots().find(s=>s.required&&!nodes.some(n=>n.id===s.id));
  if(!target)return {id:null,concept:'La configuración está completa. Validá la solución para comprobar sus requisitos.',answer:null};
  const kind=target.kinds[0],card=m().catalog[kind];
- return {id:target.id,concept:(AWS_MISSIONS[world]?target.label+'. ':'')+(card?.desc||'Revisá el requisito y la ruta que falta.'),answer:card?.name||null};
+ return {id:target.id,concept:(scenario(world)?target.label+'. ':'')+(card?.desc||'Revisá el requisito y la ruta que falta.'),answer:card?.name||null};
 }
 function requestHint(){
  if(world==='tutorial'){$('redMessage').textContent=m().hint;return;}
@@ -87,7 +92,7 @@ function switchWorld(next){
  if(running){feedback('Esperá a que termine la simulación para cambiar de misión.');return;}
  snapshotMission();
  clearTimeout(timer);running=false;world=next;clearActions();hintTarget=null;hintLevel=0;$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');
- document.querySelectorAll('button[data-world]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.world===(isAws(world)?'aws':world)));
+ document.querySelectorAll('button[data-world]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.world===worldFamily(world)));
  if(restoreMission(world)){feedback('Partida recuperada.');$('redMessage').textContent=simulation?.event||'Continuá desde donde dejaste la misión.';}
  else reset();
  chooseMode('play');render();
@@ -172,7 +177,7 @@ function nextStep(){
  if(phase===2)inspectNode(1);
 }
 function renderGuide(){
- const done=ready();document.documentElement.dataset.world=world;document.documentElement.dataset.mode=mode;$('worldPicker').value=isAws(world)?'aws':world;$('awsPicker').classList.toggle('hidden',!isAws(world));if(isAws(world))$('awsPicker').value=world;$('modePicker').value=mode;
+ const done=ready();document.documentElement.dataset.world=world;document.documentElement.dataset.mode=mode;$('worldPicker').value=worldFamily(world);$('awsPicker').classList.toggle('hidden',!isAws(world));if(isAws(world))$('awsPicker').value=world;$('systemPicker').classList.toggle('hidden',!isSystem(world));if(isSystem(world))$('systemPicker').value=world;$('modePicker').value=mode;
  $('guide').classList.toggle('hidden',world!=='tutorial'||mode!=='play');
  $('guideStep').innerHTML='<span>'+phase+'/3</span><small>LAB</small>';
  $('guideTitle').textContent=phase===3&&done?guideTitles[3]:guideTitles[phase-1];
@@ -186,6 +191,8 @@ function redraw(){
  const columns=[...new Set(slots().map(s=>s.x))].sort((a,b)=>a-b);
  const minGap=Math.min(20,...columns.slice(1).map((x,i)=>x-columns[i]));
  canvas.style.setProperty('--aws-slot-width',Math.min(15,minGap-2)+'%');
+ const rowGap=Math.min(100,...columns.flatMap(x=>{const ys=slots().filter(s=>s.x===x).map(s=>s.y).sort((a,b)=>a-b);return ys.slice(1).map((y,i)=>y-ys[i]);}));
+ canvas.style.setProperty('--scenario-slot-height',Math.max(22,Math.min(116,h*(rowGap/100-.04)))+'px');
  canvas.style.setProperty('--map-node-height',Math.max(35,Math.min(116,h*.35))+'px');
  canvas.style.setProperty('--map-node-width',Math.max(54,Math.min(108,w*.205))+'px');
  canvas.classList.toggle('compact-map',h<260||w<500);
@@ -218,7 +225,7 @@ function redraw(){
 function render(){
  const focus=document.activeElement,focusSelector=focus?.dataset.card?'[data-card="'+focus.dataset.card+'"]':focus?.dataset.slot!==undefined?'[data-slot="'+focus.dataset.slot+'"]':null;
  const d=m(),evaluation=evaluateMission(world,nodes,edges);
- document.documentElement.dataset.awsCampaign=AWS_MISSIONS[world]?'true':'false';document.documentElement.dataset.challenge=blind()?'true':'false';
+ document.documentElement.dataset.awsCampaign=(scenario(world)||isSystem(world))?'true':'false';document.documentElement.dataset.challenge=blind()?'true':'false';
  $('play').dataset.action=hand?'place':'inspect';
  $('missionId').textContent=d.id;$('missionTitle').textContent=d.title;$('missionDesc').textContent=d.desc;$('zone').textContent=d.zone;$('brief').textContent=d.brief;
  $('energy').textContent=(d.budget-spend())+' / '+d.budget;$('meter').style.transform='scaleX('+((d.budget-spend())/d.budget)+')';
@@ -233,9 +240,9 @@ function render(){
  $('remove').disabled=!removable;$('remove').classList.toggle('hidden',!removable);
  $('replace').classList.toggle('hidden',pending===null);
  $('cancel').classList.toggle('hidden',!hand&&pending===null||world==='tutorial');
- $('toggleFailure').classList.toggle('hidden',!isAws(world)||simulation?.failedId==null);$('toggleFailure').textContent=failed===null?'Ver caída':'Ver estado normal';$('toggleFailure').disabled=running;
+ $('toggleFailure').classList.toggle('hidden',!(isAws(world)||isSystem(world))||simulation?.failedId==null);$('toggleFailure').textContent=failed===null?'Ver caída':'Ver estado normal';$('toggleFailure').disabled=running;
  $('simulate').disabled=running||(world==='tutorial'&&phase!==3);$('reset').disabled=running;
- const advance=result===true&&world!=='tutorial';$('simulate').classList.toggle('hidden',advance);$('advanceMission').classList.toggle('hidden',!advance);$('advanceMission').textContent=world==='claude'||world===AWS_ORDER.at(-1)?'Repasar conceptos →':'Siguiente misión →';
+ const advance=result===true&&world!=='tutorial';$('simulate').classList.toggle('hidden',advance);$('advanceMission').classList.toggle('hidden',!advance);$('advanceMission').textContent=world==='claude'||world===AWS_ORDER.at(-1)||world===SYSTEM_ORDER.at(-1)?'Repasar conceptos →':'Siguiente misión →';
  $('instruction').textContent=hand?(blind()?'Elegí un espacio para ':'Elegí un espacio iluminado para ')+m().catalog[hand].name:result===true?(world==='tutorial'?'Continuá con Siguiente misión.':world==='claude'?'Laboratorio validado. Repasá los conceptos de esta misión.':world==='aws'?'Servicio disponible con capacidad reducida. Continuá con la siguiente misión.':'Solución validada. Continuá con la siguiente misión.'):slots().some(s=>s.required&&!nodes.some(n=>n.id===s.id))?'Colocá el servicio requerido. Los enlaces se activan solos.':'Configuración completa. Validá la solución.';
  $('linkList').innerHTML=wiring().map(([a,b])=>{const info=relation(a,b),active=has(a,b),down=active&&(failed===a||failed===b);return '<div class="link-entry '+(down?'link-warning':active?'':'link-pending')+'"><strong>'+nodeName(a)+' → '+nodeName(b)+'</strong><span>'+(down?'Interrumpida por caída simulada':active?'Activa':'Pendiente')+(blind()&&!active?'':' · '+(info?.label||'Conexión'))+'</span>'+(blind()?'':'<small>'+(info?.description||'')+'</small>')+'</div>';}).join('');
  const required=slots().filter(s=>s.required),filled=required.filter(s=>nodes.some(n=>n.id===s.id)).length;
@@ -246,9 +253,9 @@ function render(){
  $('redStage').className='red-stage '+(running?'alert':result===true?'success':result===false?'alert':'');
  $('redState').textContent=running?'SIMULACIÓN · EN VUELO':result===true?'ÉXITO · MISIÓN RESUELTA':result===false?'ALERTA · REVISAR':'INSPECTOR · LISTO';
  $('hint').textContent=hintLevel===1?'Mostrar servicio recomendado':'Pedir pista';
- $('completionCount').textContent=isAws(world)?AWS_ORDER.filter(id=>completed.has(id)).length+' / 30 AWS completadas':completed.size+' / '+LAB_ORDER.length+' completadas'+(skipped&&!completed.has('tutorial')?' · Tutorial omitido':'');
- document.querySelectorAll('button[data-world]').forEach(b=>b.classList.toggle('mission-done',(b.dataset.world==='aws'?AWS_ORDER.every(id=>completed.has(id)):completed.has(b.dataset.world))));
- $('awsPicker').innerHTML=AWS_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+AWS_ORDER.slice(i*5,i*5+5).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*5+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');renderGuide();redraw();renderSlotMenu();$('events').innerHTML=logs.slice(-4).map((s,i)=>'<div class="event"><time>'+String(Math.max(1,logs.length-Math.min(4,logs.length)+i+1)).padStart(2,'0')+'</time><strong>'+s+'</strong></div>').join('');
+ $('completionCount').textContent=isAws(world)?AWS_ORDER.filter(id=>completed.has(id)).length+' / 30 AWS completadas':isSystem(world)?SYSTEM_ORDER.filter(id=>completed.has(id)).length+' / 60 System Design completadas':completed.size+' / '+LAB_ORDER.length+' completadas'+(skipped&&!completed.has('tutorial')?' · Tutorial omitido':'');
+ document.querySelectorAll('button[data-world]').forEach(b=>b.classList.toggle('mission-done',(b.dataset.world==='aws'?AWS_ORDER.every(id=>completed.has(id)):b.dataset.world==='system'?SYSTEM_ORDER.every(id=>completed.has(id)):completed.has(b.dataset.world))));
+ $('awsPicker').innerHTML=AWS_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+AWS_ORDER.slice(i*5,i*5+5).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*5+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');$('systemPicker').innerHTML=SYSTEM_GROUPS.map((group,i)=>'<optgroup label="'+group+'">'+SYSTEM_ORDER.slice(i*6,i*6+6).map((id,j)=>'<option value="'+id+'">'+(completed.has(id)?'✓ ':'')+String(i*6+j+1).padStart(2,'0')+' · '+worlds[id].title+'</option>').join('')+'</optgroup>').join('');renderGuide();redraw();renderSlotMenu();$('events').innerHTML=logs.slice(-4).map((s,i)=>'<div class="event"><time>'+String(Math.max(1,logs.length-Math.min(4,logs.length)+i+1)).padStart(2,'0')+'</time><strong>'+s+'</strong></div>').join('');
  if(focusSelector)document.querySelector(focusSelector)?.focus({preventScroll:true});saveProgress();
 }
 function birdTo(x,y,state=''){const b=$('boardRed');b.style.setProperty('--bird-x',x+'%');b.style.setProperty('--bird-y',y+'%');b.className='board-red '+state;}
@@ -257,18 +264,18 @@ function terrain(){let grid='',pads='';for(let i=0;i<10;i++){const x=70+i*72.22,
 function chooseMode(value){
  mode=value;renderGuide();if(value!=='play'){$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');}document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===value));
  ['play','deck','learn','interview'].forEach(id=>$(id).classList.toggle('hidden',value==='play'?!['play','deck'].includes(id):id!==value));
- $('learn').innerHTML='<header class="reading-head"><span class="reading-label">LEARN · REPASO</span><h2>Conceptos en esta misión</h2><p>'+m().learn+'</p></header><h3>Servicios y decisiones</h3><ul class="concept-list">'+Object.values(m().catalog).map(t=>'<li>'+mini(t.icon,t.tone)+'<div><strong>'+t.name+'</strong><p>'+t.desc+'</p></div></li>').join('')+'</ul>'+(m().reference?'<p><a href="'+m().reference+'" target="_blank" rel="noopener noreferrer">Documentación oficial de AWS ↗</a></p>':'')+'<button class="primary" id="backPlay">Volver al tablero</button>';
+ $('learn').innerHTML='<header class="reading-head"><span class="reading-label">LEARN · REPASO</span><h2>Conceptos en esta misión</h2><p>'+m().learn+'</p></header><h3>Servicios y decisiones</h3><ul class="concept-list">'+Object.values(m().catalog).map(t=>'<li>'+mini(t.icon,t.tone)+'<div><strong>'+t.name+'</strong><p>'+t.desc+'</p></div></li>').join('')+'</ul>'+(m().reference?'<p><a href="'+m().reference+'" target="_blank" rel="noopener noreferrer">Material de referencia ↗</a></p>':'')+'<button class="primary" id="backPlay">Volver al tablero</button>';
  $('interview').innerHTML='<header class="reading-head"><span class="reading-label">INTERVIEW · PRÁCTICA</span><h2>Practicá la explicación</h2><p>'+m().question+'</p></header><label for="answer">Tu respuesta (borrador local)</label><textarea id="answer" placeholder="Explicá tus decisiones y trade-offs..."></textarea><details><summary>Revisar conceptos clave</summary><p>'+m().learn+'</p></details>';
  $('answer').value=drafts[world]||'';$('answer').oninput=e=>{drafts[world]=e.target.value;saveProgress();};$('backPlay').onclick=()=>chooseMode('play');if(value==='play')redraw();
 }
 function simulate(){
  if(running||(world==='tutorial'&&phase!==3))return;
- running=true;invalidate();clearActions();feedback('Validando arquitectura…');log(AWS_MISSIONS[world]?'Evento de misión AWS':world==='tutorial'?'Prueba de conexión web':world==='aws'?'Pico de tráfico: 80 unidades':world==='system'?'Evento: lectura repetida':'Evento: solicitud de herramienta');
+ running=true;invalidate();clearActions();feedback('Validando arquitectura…');log(scenario(world)?'Evento de la misión':world==='tutorial'?'Prueba de conexión web':world==='aws'?'Pico de tráfico: 80 unidades':world==='system'?'Evento: lectura repetida':'Evento: solicitud de herramienta');
  $('redMessage').textContent='Estoy recorriendo las conexiones y comprobando los requisitos.';render();
- const target=AWS_MISSIONS[world]?nodes.find(n=>n.id!==0)||nodes[0]:nodes.find(n=>n.kind===(world==='tutorial'||world==='aws'?'app':world==='system'?'db':'tool'))||nodes[0];
+ const target=scenario(world)?nodes.find(n=>n.id!==0)||nodes[0]:nodes.find(n=>n.kind===(world==='tutorial'||world==='aws'?'app':world==='system'?'db':'tool'))||nodes[0];
  inspectNode(target.id,'alert');
  timer=setTimeout(()=>{running=false;simulation=evaluateMission(world,nodes,edges);result=simulation.checks.every(Boolean);failed=result?null:simulation.failedId;if(result)completed.add(world);
- if(simulation.failedId!==null)log('Caída simulada: EC2 '+simulation.failedId+' · '+simulation.capacity+' u. disponibles');
+ if(simulation.failedId!==null)log('Caída simulada: '+nodeName(simulation.failedId)+' · '+simulation.capacity+' u. disponibles');
  if(simulation.event)log(simulation.event);
  log(result?'Todos los objetivos cumplidos':'Detectado: '+m().requirements[simulation.checks.indexOf(false)]);
  const awsSummary=simulation.event|| (world==='aws'&&simulation.failedId!==null?'Caída simulada de una EC2. Capacidad: '+simulation.normalCapacity+' → '+simulation.capacity+' u.'+(result?' La otra instancia mantiene el servicio.':' No se cumplen todos los requisitos.'):'');
@@ -277,7 +284,7 @@ function simulate(){
  },1250);
 }
 terrain();$('logo').innerHTML=bird();$('logo').querySelector('svg').classList.remove('bird');$('redArt').innerHTML=bird();$('boardRed').innerHTML=bird();
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.world)switchWorld(b.dataset.world==='aws'?(isAws(world)?world:firstAws()):b.dataset.world);if(b.dataset.mode)chooseMode(b.dataset.mode);if(b.dataset.card)chooseCard(b.dataset.card);if(b.dataset.slot!==undefined)clickSlot(Number(b.dataset.slot));if(b.dataset.slotKind&&selected!==null)put(selected,b.dataset.slotKind);if(b.dataset.slotAction==='close')closeSlotMenu();if(b.dataset.slotAction==='remove')$('remove').click();if(b.dataset.slotAction==='failure')$('toggleFailure').click();if(b.dataset.slotAction==='hint'){requestHint();closeSlotMenu();info(true);}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.world)switchWorld(b.dataset.world==='aws'?(isAws(world)?world:firstAws()):b.dataset.world==='system'?(isSystem(world)?world:firstSystem()):b.dataset.world);if(b.dataset.mode)chooseMode(b.dataset.mode);if(b.dataset.card)chooseCard(b.dataset.card);if(b.dataset.slot!==undefined)clickSlot(Number(b.dataset.slot));if(b.dataset.slotKind&&selected!==null)put(selected,b.dataset.slotKind);if(b.dataset.slotAction==='close')closeSlotMenu();if(b.dataset.slotAction==='remove')$('remove').click();if(b.dataset.slotAction==='failure')$('toggleFailure').click();if(b.dataset.slotAction==='hint'){requestHint();closeSlotMenu();info(true);}});
 document.addEventListener('dragstart',e=>{const card=e.target.closest('[data-card]');if(!card)return;if(!cardEnabled(card.dataset.card)||world==='tutorial'&&phase!==2){e.preventDefault();if(world==='tutorial'&&phase===1)chooseCard(card.dataset.card);return;}if(world==='tutorial'&&card.dataset.card!=='app'){e.preventDefault();feedback('Elegí EC2.');return;}clearActions();hand=card.dataset.card;e.dataTransfer.setData('text/plain',hand);e.dataTransfer.effectAllowed='copy';redraw();renderGuide();});
 document.addEventListener('dragover',e=>{const slot=e.target.closest('[data-slot]');if(slot&&hand){e.preventDefault();e.dataTransfer.dropEffect=blind()?'copy':available(Number(slot.dataset.slot),hand)?'copy':'none';}});
 document.addEventListener('drop',e=>{const slot=e.target.closest('[data-slot]');if(slot&&hand){e.preventDefault();put(Number(slot.dataset.slot),hand);}});
@@ -287,18 +294,39 @@ $('replace').onclick=()=>{if(pending!==null&&hand)put(pending,hand,true);};$('ca
 $('remove').onclick=()=>{if(selected===null||selected===0||running||world==='tutorial')return;const n=nodes.find(n=>n.id===selected);if(!n)return;if(!confirm('¿Quitar '+type(n).name+'? Sus enlaces quedarán pendientes.'))return;nodes=nodes.filter(n=>n.id!==selected);syncEdges();clearActions();invalidate();log('Componente retirado');feedback('Componente retirado.');render();};
 $('hint').onclick=requestHint; $('quickHint').onclick=()=>{requestHint();info(true);};$('skipTutorial').onclick=()=>{if(running)return;skipped=true;switchWorld(firstAws());};
 $('toggleFailure').onclick=()=>{if(simulation?.failedId==null||running)return;failed=failed===null?simulation.failedId:null;feedback(failed===null?'Vista normal: '+simulation.normalCapacity+' u. de capacidad. Resultado de la prueba conservado.':'Vista de caída: '+simulation.capacity+' u. de capacidad restante.');render();};
-$('advanceMission').onclick=()=>{if(result!==true||running)return;if(isAws(world)){const next=AWS_ORDER[AWS_ORDER.indexOf(world)+1];if(next)switchWorld(next);else chooseMode('learn');}else if(world==='system')switchWorld('claude');else if(world==='claude')chooseMode('learn');};
+$('advanceMission').onclick=()=>{if(result!==true||running)return;if(isAws(world)){const next=AWS_ORDER[AWS_ORDER.indexOf(world)+1];if(next)switchWorld(next);else chooseMode('learn');}else if(isSystem(world)){const next=SYSTEM_ORDER[SYSTEM_ORDER.indexOf(world)+1];if(next)switchWorld(next);else chooseMode('learn');}else if(world==='claude')chooseMode('learn');};
 $('nextMission').onclick=nextStep;$('reset').onclick=reset;$('simulate').onclick=simulate;
+$('exportProgress').onclick=()=>{
+ saveProgress();
+ const blob=new Blob([encodeProgress({completed:[...completed],lastWorld:world,skipped,missions:saved,drafts})],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='red-bird-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('backupStatus').textContent='Avance exportado. El archivo puede contener tus borradores privados.';
+};
+$('importProgress').onclick=()=>$('progressFile').click();
+$('progressFile').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>4_000_000)throw new Error('Archivo demasiado grande.');
+  const raw=await file.text(),parsed=JSON.parse(raw);
+  if(parsed?.version!==1)throw new Error('Versión de avance no compatible.');
+  const incoming=decodeProgress(raw,worlds,blueprints);
+  if(!Object.keys(incoming.missions).length&&!Object.keys(incoming.drafts).length)throw new Error('No hay partidas válidas en el archivo.');
+  saveProgress();
+  const current=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);
+  localStorage.setItem(LAB_STORAGE,encodeProgress(mergeProgress(current,incoming)));
+  location.reload();
+ }catch(error){$('backupStatus').textContent=error instanceof Error?error.message:'No se pudo importar el archivo.';}
+};
 $('theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{feedback('El navegador no permite pantalla completa.');}};
 window.addEventListener('resize',redraw);
 let redrawFrame;new ResizeObserver(()=>{cancelAnimationFrame(redrawFrame);redrawFrame=requestAnimationFrame(redraw)}).observe($('canvas'));
 function info(open){$('missionInfo').classList.toggle('info-visible',open);$('infoToggle').setAttribute('aria-expanded',open);if(open)$('closeInfo').focus();else $('infoToggle').focus();}
 $('infoToggle').onclick=()=>info(!$('missionInfo').classList.contains('info-visible'));$('closeInfo').onclick=()=>info(false);
-$('worldPicker').onchange=e=>{switchWorld(e.target.value==='aws'?firstAws():e.target.value);e.target.value=isAws(world)?'aws':world;};$('awsPicker').onchange=e=>{switchWorld(e.target.value);e.target.value=world;};$('modePicker').onchange=e=>chooseMode(e.target.value);
+$('worldPicker').onchange=e=>{switchWorld(e.target.value==='aws'?firstAws():e.target.value==='system'?firstSystem():e.target.value);e.target.value=worldFamily(world);};$('awsPicker').onchange=e=>{switchWorld(e.target.value);e.target.value=world;};$('systemPicker').onchange=e=>{switchWorld(e.target.value);e.target.value=world;};$('modePicker').onchange=e=>chooseMode(e.target.value);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('missionInfo').classList.contains('info-visible'))info(false);});
 function view(scene){$('rotateView').classList.toggle('hidden',!scene||!window.redScene);$('canvas').classList.toggle('scene',scene);$('canvas').classList.toggle('map',!scene);$('sceneView').setAttribute('aria-pressed',scene);$('mapView').setAttribute('aria-pressed',!scene);redraw();}
 $('sceneView').onclick=()=>view(true);$('mapView').onclick=()=>view(false);$('rotateView').onclick=()=>window.redScene?.rotate();window.addEventListener('red-scene-ready',redraw);
 let patrol=0;setInterval(()=>{if(!running&&selected===null&&!hand&&result===null&&mode==='play'&&world!=='tutorial'){const [x,y]=[[25,22],[48,16],[83,24],[72,35]][patrol++%4];birdTo(x,y);}},4000);
-world=resumeWorld(initialProgress);document.querySelectorAll('button[data-world]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.world===(isAws(world)?'aws':world)));
+world=resumeWorld(initialProgress);document.querySelectorAll('button[data-world]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.world===worldFamily(world)));
  if(!restoreMission(world))reset();else{$('redMessage').textContent=simulation?.event||'Continuá tu práctica donde la dejaste.';render();}chooseMode('play');

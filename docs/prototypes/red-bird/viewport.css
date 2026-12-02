@@ -385,3 +385,8 @@ html[data-mode=play][data-aws-campaign=true] .slot.empty strong{overflow-wrap:an
  html[data-mode=play][data-aws-campaign=true] .card .card-top{flex-shrink:0;height:30px}
  html[data-mode=play][data-aws-campaign=true] .deck .card strong{font-size:10px;line-height:1.1;min-height:0}
 }
+/* Dense campaign branches stay independently clickable, even on small screens. */
+html[data-mode=play][data-aws-campaign=true] .canvas .slot{max-height:var(--scenario-slot-height)}
+html[data-mode=play][data-aws-campaign=true] .canvas .slot.occupied .model{max-height:45%}
+.backup-actions{display:flex;gap:6px;margin-top:6px}
+.backup-actions button{flex:1;min-height:36px;font-size:11px;padding:5px 6px}

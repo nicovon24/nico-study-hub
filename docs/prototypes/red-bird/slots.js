@@ -46,8 +46,11 @@ const relationships={
 // Browser uses classic scripts; Node's existing CommonJS tests load the same rules.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const awsCampaignRules=typeof module!=='undefined'?require('./aws-campaign.js'):null;
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const systemCampaignRules=typeof module!=='undefined'?require('./system-campaign.js'):null;
 function connectionInfo(world,from,to,a,b){
  const campaign=(awsCampaignRules?.awsRelation|| (typeof awsRelation==='function'?awsRelation:null))?.(world,from,to,a,b);if(campaign)return campaign;
+ const sd=(systemCampaignRules?.systemRelation||(typeof systemRelation==='function'?systemRelation:null))?.(world,from,to,a,b);if(sd)return sd;
  const item=relationships[world]?.[from+':'+to];return item?{label:item[0],description:item[1],warning:!!item[2]}:null;
 }
 function edgeError(world,nodes,edges,a,b){
@@ -84,6 +87,7 @@ function reachable(edges,start,end,blocked=null){
  return false;
 }
 function evaluateMission(world,nodes,edges){
+ const sd=systemCampaignRules?.SYSTEM_MISSIONS||(typeof SYSTEM_MISSIONS!=='undefined'?SYSTEM_MISSIONS:{});if(sd[world])return (systemCampaignRules?.evaluateSystem||evaluateSystem)(world,nodes,edges);
  const campaign=awsCampaignRules?.AWS_MISSIONS||(typeof AWS_MISSIONS!=='undefined'?AWS_MISSIONS:{});if(campaign[world])return (awsCampaignRules?.evaluateAws||evaluateAws)(world,nodes,edges);
  const links=cleanEdges(world,nodes,edges),invalid=links.length!==edges.length;
  const by=kind=>nodes.filter(n=>n.kind===kind),has=(a,b)=>hasEdge(links,a,b),reach=(a,b,blocked)=>reachable(links,a,b,blocked);
