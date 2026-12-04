@@ -14,13 +14,13 @@ export default function ArchitectureGamePage() {
       <StudyThemeSync/>
       <header className="architecture-game-bar">
         <div className="architecture-game-heading">
-          <Link className="secondary architecture-game-back" href="/dashboard" aria-label="Volver a Nico Study Hub">
+          <Link className="secondary architecture-game-back" href="/dashboard" aria-label="Volver a Nico Study Hub" title="Volver al Dashboard">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11"/></svg>
-            <span>Dashboard</span>
+            <span className="sr-only">Dashboard</span>
           </Link>
-          <div className="architecture-game-title"><h1>Architecture Game</h1><p>Red Bird Lab</p></div>
+          <h1 className="sr-only">Architecture Game</h1>
         </div>
-        <div className="architecture-account"><span className="architecture-game-total">120 misiones</span><AccountLink/></div>
+        <div className="architecture-account"><AccountLink/></div>
       </header>
       <iframe
         className="architecture-game-frame"

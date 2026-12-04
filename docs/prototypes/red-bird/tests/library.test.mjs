@@ -13,3 +13,12 @@ test('export escapes labels, includes actual selected cards and excludes missing
  assert.match(svg,/svg/);assert.match(svg,/Usuarios/);assert.doesNotMatch(svg,/>EC2</);
  assert.equal(lib.escapeXml('<script>'), '&lt;script&gt;');
 });
+test('orientation export projects actual active paths and portrait size',async()=>{
+ const {default:layout}=await import('../diagram-layout.js');
+ const graph=layout.projectDiagram(blueprints['aws-01'],'vertical',920,1150,false);
+ graph.relationships={'0:1':'HTTPS'};
+ const svg=lib.diagramSvg(worlds['aws-01'],graph,[{id:0,kind:'source'},{id:1,kind:'ec2'}],[[0,1]]);
+ assert.match(svg,/width="1000" height="1300"/);
+ assert.match(svg,/HTTPS/);assert.match(svg,/marker-end="url\(#arrow\)"/);
+ assert.doesNotMatch(svg,/>RDS</);
+});

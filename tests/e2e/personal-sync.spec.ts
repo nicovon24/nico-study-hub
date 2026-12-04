@@ -15,7 +15,7 @@ test("guest favorites, custom architecture and SVG export",async({page})=>{
  await expect(lab.locator("#favoriteMission")).toHaveAttribute("aria-pressed","false");
  await lab.locator("#awsPicker").selectOption("aws-04");
  await expect(lab.locator("#favoriteMission")).toHaveAttribute("aria-pressed","true");
- await lab.locator("#saveArchitecture").click();
+ await lab.locator("#boardTools summary").click();await lab.locator("#saveArchitecture").click();
  await lab.locator("#planName").fill("Mi diagrama único");
  await lab.locator("#savePlanForm button[type=submit]").click();
  await lab.locator("#downloadDiagram").click();

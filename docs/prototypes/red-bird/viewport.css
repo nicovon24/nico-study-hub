@@ -502,3 +502,192 @@ html[data-mode=play][data-advanced=true] .canvas .slot strong{font-size:clamp(9p
 
 .mission-title-row{display:flex;align-items:center;gap:9px;min-width:0}.mission-title-row h1{min-width:0}.mission-title-row #favoriteMission{flex:0 0 auto;width:38px;height:38px;min-height:38px;padding:8px;display:grid;place-items:center}.mission-title-row #favoriteMission svg{width:20px;height:20px}.mission-title-row #favoriteMission[aria-pressed=false]{color:var(--muted)}html[data-mode=library] .mission-title-row #favoriteMission{visibility:hidden}
 @media(max-width:760px){.mission-title-row{gap:6px}.mission-title-row #favoriteMission{width:32px;height:32px;min-height:32px;padding:6px}.mission-title-row #favoriteMission svg{width:18px;height:18px}}
+
+/* V4: the architecture leads, cards occupy a compact adjacent rail. */
+html[data-mode=play] .game{grid-template-columns:minmax(0,1fr)}
+html[data-mode=play] .work{grid-template-columns:minmax(0,1fr) clamp(215px,25%,310px);grid-template-rows:minmax(0,1fr);align-items:stretch}
+html[data-mode=play] .deck{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;padding:10px}
+html[data-mode=play] .deck-title{flex:none;display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between}
+html[data-mode=play] .deck .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;justify-content:stretch;overflow:auto;flex:1;min-height:0;padding:3px}
+html[data-mode=play] .deck .card{width:100%;min-width:0;max-width:none;height:112px;min-height:0;flex:none}
+html[data-mode=play] .deck .card .card-top{height:42px;min-height:0}
+html[data-mode=play] .deck .card strong{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+html[data-mode=play] .deck .card .add{font-size:10px;padding:4px 2px}
+html[data-mode=play] .deck .card small{font-size:10px;line-height:1.2}
+html[data-mode=play] .info-open{display:inline-flex;align-items:center;justify-content:center}
+html[data-mode=play] .side:not(.info-visible){display:none!important}
+html[data-mode=play] .side.info-visible{display:grid!important;position:fixed!important;top:8px;right:8px;bottom:8px;left:auto;width:min(360px,calc(100% - 16px));z-index:30;overflow:auto!important;background:var(--bg);padding:10px;border:1px solid var(--line);border-radius:12px;box-shadow:0 0 0 100vmax #0008,0 10px 30px #0007;gap:8px;align-content:start}
+html[data-mode=play] .side.info-visible .info-close{display:block}
+html[data-mode=play] .canvas .slot{width:var(--projected-width)!important;height:var(--projected-height)!important;min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important}
+html[data-mode=play] .canvas.map .slot.occupied{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:5px;padding:3px 6px;overflow:hidden}
+html[data-mode=play] .canvas.map .slot.occupied .tile-top,html[data-mode=play] .canvas.map .slot.occupied small{display:none}
+html[data-mode=play] .canvas.map .slot.occupied .model{width:30px;height:28px;max-height:85%;flex:0 0 30px}
+html[data-mode=play] .canvas.map .slot.occupied strong{font-size:12px;line-height:1.1;min-width:0;overflow-wrap:anywhere}
+html[data-mode=play] .canvas.map .slot.empty{flex-direction:row;gap:4px;align-items:center;justify-content:center;padding:3px}
+html[data-mode=play] .canvas.map .slot.empty small{display:none}
+html[data-mode=play] .canvas.map .slot.empty .plus{flex:none;width:20px;height:20px;font-size:15px}
+html[data-mode=play] .canvas.map .slot.empty strong{font-size:11px;line-height:1.15}
+html[data-mode=play] .canvas.map .slot .port{display:none}
+html[data-mode=play] .canvas.map .slot.occupied::after{display:none}
+html[data-mode=play] .canvas.map .slot.failed{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+html[data-mode=play] .canvas.map .slot .replace{font-size:9px}
+html[data-mode=play] .canvas.map .zone{pointer-events:none}
+html[data-mode=play] .board-head .camera button{white-space:nowrap}
+@media(max-width:880px) and (orientation:portrait),(max-width:620px){
+ html[data-mode=play] .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ html[data-mode=play] .deck{padding:5px;max-height:130px}
+ html[data-mode=play] .deck-title{margin:0 0 3px}
+ html[data-mode=play] .deck .cards{display:flex;overflow-x:auto;overflow-y:hidden;flex:none;justify-content:flex-start;gap:6px}
+ html[data-mode=play] .deck .card{width:86px;height:90px;flex:0 0 86px}
+ html[data-mode=play] .deck .card .card-top{height:30px}
+ html[data-mode=play] .deck .card strong{font-size:10px}
+ html[data-mode=play] .deck .card .add{font-size:9px;padding:2px}
+ html[data-mode=play] .deck .card small{display:none}
+ html[data-mode=play] .canvas.map .slot.occupied strong{font-size:10px}
+ html[data-mode=play] .canvas.map .slot.occupied .model{width:23px;flex-basis:23px;height:23px}
+ html[data-mode=play] .canvas.map .slot.empty strong{font-size:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ html[data-mode=play] .work{grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:minmax(0,1fr)}
+ html[data-mode=play] .deck .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto;flex:1}
+ html[data-mode=play] .deck .card{width:100%;height:86px}
+ html[data-mode=play] .deck .card .card-top{height:27px}
+ html[data-mode=play] .deck .card small{display:none}
+}
+/* On very short displays, keep controls and hand pinned rather than compressing nodes to illegibility. */
+html[data-mode=play] .board-scroll{flex:1;min-height:0;overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:var(--line) var(--board)}
+html[data-mode=play] .board-scroll .canvas{height:100%;width:100%;flex:none}
+html[data-mode=play] .board-scroll:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+@media(max-height:500px) and (orientation:landscape){
+ html[data-mode=play] .board-scroll .canvas{min-height:300px!important}
+ html[data-mode=play][data-advanced=true] .board-scroll .canvas{min-height:360px!important}
+}
+html[data-mode=play] .canvas .terrain-label{font-size:11px}
+html[data-mode=play] .canvas.scene .slot.occupied{justify-content:flex-end;gap:0;padding:0 3px 2px}
+html[data-mode=play] .canvas.scene .slot.occupied .tile-top,html[data-mode=play] .canvas.scene .slot.occupied small{display:none}
+html[data-mode=play] .canvas.scene .slot.occupied strong{font-size:11px;line-height:1.1;max-width:100%;overflow-wrap:anywhere;padding:2px 5px;background:var(--panel);border-radius:4px}
+html[data-mode=play] .canvas.scene .slot.occupied::after{display:none}
+
+/* Compact study chrome: keep every vertical pixel available for the actual diagram. */
+html[data-mode=play] .top{height:44px;min-height:44px;padding:3px 10px;gap:10px;flex-wrap:nowrap}
+html[data-embedded=true] .top{padding-left:47px!important;padding-right:120px!important}
+html[data-mode=play] .top .brand{min-width:0;flex:0 0 auto;gap:7px}
+html[data-mode=play] .top .brand .mark{width:31px;height:31px}
+html[data-mode=play] .top .brand .mark svg{width:26px;height:26px}
+html[data-mode=play] .top .brand strong{font-size:13px;white-space:nowrap}
+html[data-mode=play] .top .brand small{display:none}
+html[data-mode=play] .top .worlds{gap:4px;flex-wrap:nowrap}
+html[data-mode=play] .top .worlds button{min-height:32px;padding:4px 10px;font-size:12px;white-space:nowrap}
+html[data-mode=play] .top .utility{gap:4px;margin-left:auto}
+html[data-mode=play] .top .utility button{width:32px;height:32px;min-height:32px;padding:4px}
+html[data-mode=play] main{padding:5px 8px 4px;gap:5px}
+html[data-mode=play] .mission{display:flex;gap:8px;min-height:31px;align-items:center;flex-wrap:nowrap}
+html[data-mode=play] .mission>div:first-child{min-width:0;flex:1}
+html[data-mode=play] .mission .mission-meta,html[data-mode=play] .mission p,html[data-mode=play] .mission .lab-stages{display:none}
+html[data-mode=play] .mission-title-row{gap:6px}
+html[data-mode=play] .mission h1{font-size:clamp(14px,1.6vw,20px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-mode=play] .mission-title-row #favoriteMission{width:30px;height:30px;min-height:30px;padding:5px}
+html[data-mode=play] .mission-title-row #favoriteMission svg{width:17px;height:17px}
+html[data-mode=play] .aws-picker{max-width:min(300px,34vw);width:auto;min-height:30px;padding:4px 7px;font-size:12px}
+html[data-mode=play] .mission .switcher{display:none}
+html[data-mode=play] .mission .mode-picker{display:block;width:90px;min-width:72px;min-height:30px;font-size:12px;padding:3px 6px}
+html[data-mode=play] .guide{padding:4px 7px;gap:6px;min-height:0}
+html[data-mode=play] .guide-step{height:28px;min-width:37px;font-size:14px;padding:2px 5px}
+html[data-mode=play] .guide-step small,html[data-mode=play] .guide-progress{display:none}
+html[data-mode=play] .guide-copy{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+html[data-mode=play] .guide-copy strong{font-size:12px;line-height:1.15;white-space:nowrap}
+html[data-mode=play] .guide-copy p{font-size:11px;line-height:1.2;margin:0;min-width:0}
+html[data-mode=play] .guide button{min-height:30px;font-size:12px;padding:4px 8px;white-space:nowrap}
+html[data-mode=play] .guide .guide-next{min-width:68px}
+html[data-mode=play] .work{gap:6px;grid-template-columns:minmax(0,1fr) clamp(185px,21%,264px)}
+html[data-mode=play] .board-head{padding:4px 7px;gap:5px;flex-wrap:nowrap;min-height:37px}
+html[data-mode=play] .board-head h2,html[data-mode=play] .board-head #capacity{display:none}
+html[data-mode=play] .board-head .status{order:0;white-space:nowrap;font-size:12px;margin-left:0}
+html[data-mode=play] .board-head #labProgress{order:1;font-size:11px;white-space:nowrap;padding:4px 6px}
+html[data-mode=play] .board-head .energy{order:2;margin-left:auto;white-space:nowrap;font-size:13px;gap:4px}
+html[data-mode=play] .board-head .meter{width:44px}
+html[data-mode=play] .board-head #quickHint{order:3}
+html[data-mode=play] .board-head #infoToggle{order:4}
+html[data-mode=play] .board-head .diagram-tools{order:5}
+html[data-mode=play] .board-head .board-tools-menu{order:6}
+html[data-mode=play] .board-head #zenToggle{order:7}
+html[data-mode=play] .board-head #quickHint,html[data-mode=play] .board-head #infoToggle{min-height:30px;padding:3px 7px;font-size:11px;white-space:nowrap}
+html[data-mode=play] .board-head #downloadDiagram,html[data-mode=play] .board-head #zenToggle{width:30px;height:30px;min-height:30px;padding:5px}
+.zen-toggle svg{width:18px;height:18px}
+.board-tools-menu{position:relative;flex:none;z-index:22}
+.board-tools-menu summary{list-style:none;display:grid;place-items:center;cursor:pointer;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:22px;font-weight:800;line-height:1}
+.board-tools-menu summary::-webkit-details-marker{display:none}
+.board-tools-menu summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.board-tools-popup{position:absolute;right:0;top:calc(100% + 5px);width:205px;padding:9px;display:grid;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:9px;box-shadow:0 9px 22px #0006}
+.tools-heading{font-size:11px;color:var(--muted);font-weight:700}
+.board-tools-popup #saveArchitecture{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:5px;font-size:12px}
+.board-tools-popup #saveArchitecture:after{content:"Guardar arquitectura"}
+.board-tools-popup #saveArchitecture svg{width:18px;height:18px}
+html[data-mode=play] .board-tools-popup .camera{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0!important}
+html[data-mode=play] .board-tools-popup .camera button{min-height:32px;font-size:12px;padding:4px 5px}
+html[data-mode=play] .board-foot{padding:4px 6px;gap:5px}
+html[data-mode=play] .board-foot button{min-height:32px;font-size:11px;padding:4px 7px}
+html[data-mode=play] .board-foot #instruction{font-size:11px;line-height:1.2}
+html[data-mode=play] .deck{padding:7px}
+html[data-mode=play] .deck-title{margin-bottom:4px}
+html[data-mode=play] .deck-title h2{font-size:13px}
+html[data-mode=play] .deck-title .tag{display:none}
+html[data-mode=play] .deck .cards{gap:5px;padding:2px}
+html[data-mode=play] .deck .card{height:98px}
+html[data-mode=play] .deck .card .card-top{height:34px}
+html[data-mode=play] .deck .card .family{font-size:11px}
+html[data-mode=play] .deck .card .add{font-size:11px}
+html[data-mode=play] .footer{display:none}
+html[data-mode=play][data-zen=true] .top,html[data-mode=play][data-zen=true] .mission{display:none!important}
+html[data-mode=play][data-zen=true] main{padding:4px;gap:4px}
+html[data-mode=play][data-zen=true] #zenToggle{border-color:var(--gold);color:var(--gold)}
+@media(max-width:1000px){
+ html[data-mode=play] .top .worlds{display:none}
+ html[data-mode=play] .top .world-picker{display:block;min-height:32px;max-width:125px;font-size:12px}
+}
+@media(max-width:880px) and (orientation:portrait),(max-width:620px){
+ html[data-embedded=true] .top{padding-left:46px!important;padding-right:112px!important}
+ html[data-mode=play] .top{gap:5px}
+ html[data-mode=play] .top .brand>div{display:none}
+ html[data-mode=play] .top .brand .mark{width:26px;height:26px}
+ html[data-mode=play] .top .brand .mark svg{width:21px;height:21px}
+ html[data-mode=play] .top .world-picker{max-width:100px;min-width:0;width:100px;font-size:11px}
+ html[data-mode=play] .top .utility{gap:3px}
+ html[data-mode=play] .top .utility button{width:27px;height:28px;min-height:28px;padding:3px}
+ html[data-mode=play] .mission{flex-wrap:wrap;gap:4px}
+ html[data-mode=play] .mission>div:first-child{flex:1 1 100%}
+ html[data-mode=play] .mission .aws-picker{flex:1;max-width:none;width:auto;min-width:0}
+ html[data-mode=play] .guide-copy{display:block}
+ html[data-mode=play] .guide-copy strong{white-space:normal}
+ html[data-mode=play] .guide-copy p{font-size:11px}
+ html[data-mode=play] .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ html[data-mode=play] .board-head{flex-wrap:wrap;gap:4px}
+ html[data-mode=play] .board-head .status{font-size:11px}
+ html[data-mode=play] .board-head .energy .meter{display:none}
+ html[data-mode=play] .deck .card{height:88px;width:86px}
+ html[data-mode=play] .deck .card .card-top{height:28px}
+}
+@media(max-width:365px){html[data-mode=play] .top .brand{display:none}html[data-mode=play] .top .utility #openLibrary{display:none}}
+@media(max-height:500px) and (orientation:landscape){
+ html[data-mode=play] .top{height:39px;min-height:39px}
+ html[data-mode=play] .work{grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:minmax(0,1fr)}
+ html[data-mode=play] .deck .card{height:84px}
+}
+html[data-mode=play][data-zen=true] .top{display:none!important}
+html[data-mode=play] .mission{margin:0!important}
+html[data-mode=play] .guide .guide-next{min-height:30px!important;padding:4px 8px}
+html[data-mode=play] .mode-picker{color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:7px}
+html[data-mode=play] .guide-copy strong{flex:none}
+@media(max-width:620px){html[data-mode=play] .guide-copy strong{white-space:normal}}
+@media(max-width:620px){
+ html[data-mode=play][data-world=tutorial] .mission>div:first-child{flex:1 1 auto}
+ html[data-mode=play] .board-head{gap:3px;padding:4px;flex-wrap:nowrap}
+ html[data-mode=play] .board-head .status{gap:3px;font-size:11px}
+ html[data-mode=play] .board-head .energy{font-size:12px;gap:2px;margin-left:auto}
+ html[data-mode=play] .board-head #quickHint,html[data-mode=play] .board-head #infoToggle{padding:3px 5px;min-height:28px}
+ html[data-mode=play] .board-head #labProgress{padding:3px 4px}
+ html[data-mode=play] .board-tools-menu summary,html[data-mode=play] .board-head #downloadDiagram,html[data-mode=play] .board-head #zenToggle{width:27px;height:28px;min-height:28px;padding:3px}
+ html[data-mode=play] .canvas .zone{display:none}
+ html[data-mode=play] .canvas .terrain-label{bottom:2%}
+}
+@media(max-width:365px){html[data-mode=play] .board-head{flex-wrap:wrap}}

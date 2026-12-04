@@ -132,3 +132,18 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
 
 .account-page{display:grid;place-items:start center;min-height:100dvh;padding:clamp(16px,6vw,64px)}.account-page>.card{width:min(100%,600px)}.account-link{font-size:.82rem;white-space:nowrap}.architecture-account{display:flex;align-items:center;gap:10px}.architecture-account .account-link{min-height:36px;padding:5px 10px}.account-import-status{color:var(--muted);font-size:.9rem}
 @media(max-width:600px){.architecture-account .architecture-game-total{display:none}.architecture-account .account-link{font-size:.68rem;padding:5px 7px}.architecture-game-title h1{font-size:.75rem}.architecture-game-heading{gap:5px}.architecture-game-title{padding-left:6px}}
+
+.study-confirm-popup{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:12px!important}.study-confirm-popup .swal2-html-container{color:var(--muted)!important}.study-confirm-popup .swal2-confirm{background:var(--accent)!important;color:var(--accent-fg)!important}.study-confirm-popup .swal2-cancel{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--border)!important}
+@media(prefers-reduced-motion:reduce){.study-confirm-popup,.study-confirm-popup *{animation:none!important;transition:none!important}}
+
+/* The embedded lab has a single visual navigation row. Parent links remain server-owned. */
+.architecture-game{position:relative}
+.architecture-game-bar{position:absolute;inset:0 0 auto;z-index:2;height:44px;padding:4px 8px;border:0;background:transparent;pointer-events:none;gap:4px}
+.architecture-game-bar a{pointer-events:auto}
+.architecture-game-back{width:34px;min-height:34px;padding:6px}
+.architecture-game-heading{gap:0}
+.architecture-game-bar .architecture-account .account-link{min-height:32px;padding:5px 8px;font-size:.73rem;max-width:112px}
+.architecture-game.zen-mode .architecture-game-bar{display:none}
+@media(max-width:600px){.architecture-game-bar .architecture-account .account-link{font-size:.67rem;padding:4px 5px;max-width:100px}}
+.architecture-game[data-lab-theme="dark"] .architecture-game-bar a{color:#f4f7f9;background:#192b40;border-color:#314760}
+.architecture-game[data-lab-theme="light"] .architecture-game-bar a{color:#152d46;background:#fff;border-color:#9aafc4}

@@ -1,4 +1,16 @@
 /* Controller for the standalone, deterministic educational simulator. */
+// The parent owns account/dashboard navigation; reserve their slots only in the embedded lab.
+try{if(window.parent!==window&&window.parent.document.querySelector('.architecture-game'))document.documentElement.dataset.embedded='true';}catch{}
+let zen=false,zenBeforeFullscreen=null;
+function syncChromeTheme(){try{if(window.parent!==window){const host=window.parent.document.querySelector('.architecture-game');if(host)host.dataset.labTheme=document.documentElement.dataset.theme||'dark';}}catch{}}
+
+function setZen(enabled){
+ zen=Boolean(enabled);document.documentElement.dataset.zen=String(zen);
+ const button=$('zenToggle');button.setAttribute('aria-pressed',String(zen));button.setAttribute('aria-label',zen?'Salir del modo Zen':'Activar modo Zen');button.title=zen?'Salir del modo Zen (Esc)':'Modo Zen';
+ try{if(window.parent!==window)window.parent.document.querySelector('.architecture-game')?.classList.toggle('zen-mode',zen);}catch{}
+ if(initialized)requestAnimationFrame(redraw);
+}
+let orientation='vertical';try{if(localStorage.getItem('red-bird-orientation')==='horizontal')orientation='horizontal';}catch{}
 let world='tutorial',mode='play',nodes=[],edges=[],selected=null,hand=null,failed=null,result=null,logs=[],running=false,timer,phase=1,pending=null,simulation=null,eventCursor=0,drawingSlots=null;
 const $=id=>document.getElementById(id), m=()=>worlds[world];
 let hintLevel=0, hintTarget=null;
@@ -18,7 +30,7 @@ const guideTexts=['EC2 ejecuta la aplicación. Seleccioná la carta y presioná 
 const slots=()=>blueprints[world].slots;
 const wiring=()=>blueprints[world].wiring;
 function syncEdges(){edges=blueprintEdges(world,nodes,wiring(),slots()).active;}
-let initialized=false,initialProgress=emptyProgress(),account=null,profileRevision=0,revisions={},lastSent='',syncTail=Promise.resolve(),syncActive=false,pendingSave=null,syncFailed=false,storageKey=LAB_STORAGE;
+let localSaveOk=true,initialized=false,initialProgress=emptyProgress(),account=null,profileRevision=0,revisions={},lastSent='',syncTail=Promise.resolve(),syncActive=false,pendingSave=null,syncFailed=false,storageKey=LAB_STORAGE;
 let drafts={},saved={},completed=new Set(),lastByCampaign={},skipped=false,favorites=new Set(),architectures=[];
 function snapshotMission(){saved[world]={eventCursor,nodes:nodes.map(n=>({...n})),phase,validated:result!==null&&!running,passed:result===true&&!running,showFailure:failed!==null,hand:world==='tutorial'?hand:null};}
 function accountPayload(){return {version:1,completed:[...completed],lastWorld:world,lastByCampaign,skipped,missions:saved,drafts,favorites:[...favorites],architectures};}
@@ -31,8 +43,8 @@ function saveProgress(){
  snapshotMission();
  const campaign=progressCampaign(world);if(campaign)lastByCampaign[campaign]=world;
  const serialized=JSON.stringify(accountPayload());
- try{localStorage.setItem(storageKey,serialized);if(!account)$('saveStatus').textContent='Avance guardado';if(syncFailed)localStorage.setItem(storageKey+':unsynced',serialized);}
- catch{$('saveStatus').textContent='Avance solo en esta visita';}
+ try{localStorage.setItem(storageKey,serialized);localSaveOk=true;if(!account)$('saveStatus').textContent='Avance guardado';if(syncFailed)localStorage.setItem(storageKey+':unsynced',serialized);}
+ catch{localSaveOk=false;$('saveStatus').textContent='Avance solo en esta visita';}
  if(!account||serialized===lastSent||syncFailed)return;
  try{localStorage.setItem(storageKey+':pending',serialized);}catch{}
  lastSent=serialized;$('saveStatus').textContent='Guardado local · sincronizando';
@@ -43,7 +55,7 @@ function saveProgress(){
    const payload=pendingSave;pendingSave=null;
    try{await cloudRequest({type:'save',data:JSON.parse(payload),profileRevision,revisions});
     if(!pendingSave){try{localStorage.removeItem(storageKey+':pending');}catch{}$('saveStatus').textContent='Sincronizado con tu cuenta';}
-   }catch(e){syncFailed=true;$('recoverBackup').hidden=false;try{localStorage.setItem(storageKey+':unsynced',JSON.stringify(accountPayload()));}catch{}$('saveStatus').textContent=e.message;}
+   }catch(e){syncFailed=true;$('recoverBackup').hidden=false;try{localStorage.setItem(storageKey+':unsynced',JSON.stringify(accountPayload()));}catch{}$('saveStatus').textContent=e.message;feedback(e.message);labToast(e.message,'error');}
   }
   syncActive=false;
  });}
@@ -120,6 +132,7 @@ function cardStatus(kind){
  if(targets.some(s=>placementError(nodes,m().catalog,m().budget,s.id,kind,slots())?.includes('energía')))return 'Sin energía';
  return 'No disponible';
 }
+async function acknowledge(message,stillCurrent=()=>true){if(account){await syncTail;if(syncFailed)return;}else if(!localSaveOk){labToast('No se pudo guardar el avance en este navegador','warning');return;}if(!stillCurrent())return;if($('actionStatus').textContent.startsWith('Guardando'))feedback(message);labToast(message);}
 function feedback(message){$('actionStatus').textContent=message;$('actionStatus').classList.toggle('hidden',!message);}
 function validEventPrefix(evaluation){const first=evaluation.events?.findIndex(e=>!e.passed)??-1;return first<0?(evaluation.events?.length||0):first;}
 function invalidate(){result=null;failed=null;simulation=null;hintLevel=0;hintTarget=null;
@@ -159,7 +172,7 @@ function put(id,kind,confirmed=false){
  if(running)return;
  if(world==='tutorial'&&phase!==2){feedback('Confirmá el paso actual con Next antes de colocar.');return;}
  const error=placementError(nodes,m().catalog,m().budget,id,kind,slots());
- if(error){feedback(blind()&&error.includes('rol')?'Este servicio no encaja en ese espacio. Probá otra carta o pedí una pista.':error);return;}
+ if(error){const message=blind()&&error.includes('rol')?'Este servicio no encaja en ese espacio. Probá otra carta o pedí una pista.':error;feedback(message);labToast(message,'warning');return;}
  const previous=nodes.find(n=>n.id===id);
  if(previous?.kind===kind){feedback('Este casillero ya tiene esa carta.');return;}
  if(previous&&!confirmed){pending=id;feedback('¿Reemplazar '+type(previous).name+' por '+m().catalog[kind].name+'? Confirmá o cancelá.');render();return;}
@@ -237,24 +250,19 @@ function renderGuide(){
 function redraw(){
  const activeSlot=document.activeElement?.dataset.slot;
  const canvas=$('canvas'),w=canvas.clientWidth||1000,h=canvas.clientHeight||400;
- const layout=m().events?layoutAdvanced(blueprints[world],w):null;
- drawingSlots=layout?.slots||slots();const p=positions();
- $('architectureZones').innerHTML=(layout?.zones||[]).map(z=>'<div class="architecture-zone zone-'+z.style+'" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%"><span>'+z.name+'</span></div>').join('');
- canvas.classList.toggle('zoned-board',!!layout);canvas.classList.toggle('compact-zones',!!layout&&h<190);
- const columns=[...new Set(slots().map(s=>s.x))].sort((a,b)=>a-b);
- const minGap=Math.min(20,...columns.slice(1).map((x,i)=>x-columns[i]));
- canvas.style.setProperty('--aws-slot-width',(layout?layout.cardWidth:Math.min(15,minGap-2))+'%');
- const rowGap=Math.min(100,...columns.flatMap(x=>{const ys=slots().filter(s=>s.x===x).map(s=>s.y).sort((a,b)=>a-b);return ys.slice(1).map((y,i)=>y-ys[i]);}));
- canvas.style.setProperty('--scenario-slot-height',Math.max(26,Math.min(116,layout?h*layout.cardHeight/100:h*(rowGap/100-.04)))+'px');
- canvas.style.setProperty('--map-node-height',Math.max(35,Math.min(116,h*.35))+'px');
- canvas.style.setProperty('--map-node-width',Math.max(54,Math.min(108,w*.205))+'px');
+ const layout=projectDiagram(blueprints[world],orientation,w,h,!!m().events);
+ drawingSlots=layout.slots;
+ $('architectureZones').innerHTML=layout.zones.map(z=>'<div class="architecture-zone zone-'+z.style+'" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%"><span>'+z.name+'</span></div>').join('');
+ canvas.classList.toggle('zoned-board',layout.zones.length>0);canvas.classList.toggle('compact-zones',h<230);
+ canvas.dataset.orientation=orientation;
+ canvas.style.setProperty('--aws-slot-width',layout.nodeWidth+'px');
+ canvas.style.setProperty('--scenario-slot-height',layout.nodeHeight+'px');
+ canvas.style.setProperty('--map-node-height',layout.nodeHeight+'px');
+ canvas.style.setProperty('--map-node-width',layout.nodeWidth+'px');
+ canvas.style.setProperty('--projected-width',layout.nodeWidth+'px');
+ canvas.style.setProperty('--projected-height',layout.nodeHeight+'px');
  canvas.classList.toggle('compact-map',h<260||w<500);
- function geometry(a,b){
-  const [x,y]=p[a],[u,v]=p[b],sx=x/100*w,sy=y/100*h,tx=u/100*w,ty=v/100*h,dx=tx-sx,dy=ty-sy,len=Math.hypot(dx,dy)||1;
-  const offset=id=>{const el=$('nodes').querySelector('[data-slot="'+id+'"]');if(!el)return Math.min(55,len*.4);return Math.min(Math.min((el.offsetWidth/2+3)/(Math.abs(dx)/len||.001),(el.offsetHeight/2+3)/(Math.abs(dy)/len||.001)),len*.44);};
-  const start=offset(a),end=offset(b);
-  return {d:'M'+(sx+dx/len*start)+','+(sy+dy/len*start)+' L'+(tx-dx/len*end)+','+(ty-dy/len*end),x:sx+dx*(Math.abs(dy)>12?.36:.5),y:sy+dy*(Math.abs(dy)>12?.36:.5)};
- }
+  function geometry(a,b){return routeDiagramEdge(layout,a,b,w,h);}
  $('nodes').innerHTML=drawingSlots.map(s=>{
   const n=nodes.find(n=>n.id===s.id),t=n&&type(n),placing=hand&&(world!=='tutorial'||phase===2),compatible=placing&&available(s.id,hand);
   const target=(!blind()&&compatible)||(world==='tutorial'&&phase===2&&s.id===1);
@@ -263,16 +271,24 @@ function redraw(){
   return '<button class="slot '+(n?'occupied':'empty')+(s.id===0?' source':'')+(target?' target':'')+(selected===s.id?' selected':'') +(!n&&s.required?' required-slot':'')+(placing&&!blind()&&!compatible&&s.id!==0?' incompatible':'')+(failed===s.id?' failed':'')+'" style="'+style+'" data-slot="'+s.id+'" '+(n?'data-node="'+s.id+'"':'')+' aria-label="'+(n?t.name+' '+(blind()?'#'+s.id:s.label)+(failed===s.id?' · caída simulada':''):'Casillero vacío '+slotLabel(s))+' · ver opciones" aria-expanded="'+(selected===s.id&&!hand)+'" aria-controls="slotMenu" aria-pressed="'+(selected===s.id)+'" '+(running?'disabled':'')+'>'+content+'</button>';
  }).join('');
  $('edges').setAttribute('viewBox','0 0 '+w+' '+h);
- const marker=(id,color)=>'<marker id="'+id+'" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7" style="fill:'+color+';stroke:none"/></marker>';
- let markup='<defs>'+marker('arrow-active','var(--cyan)')+marker('arrow-preview','var(--gold)')+marker('arrow-failed','var(--red)')+marker('arrow-pending','var(--muted)')+'</defs>';
+ const marker=(id,color)=>'<marker id="'+id+'" markerWidth="5.5" markerHeight="5.5" viewBox="0 0 7 7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7" style="fill:'+color+';stroke:none"/></marker>';
+ const labels=[];
+ function labelPosition(g,text){
+  const width=text.length*6.3+8,height=14,anchors=[{x:g.x+(g.anchor==='start'?width/2:0),y:g.y-9},{x:g.x+(g.anchor==='start'?width/2:0),y:g.y+12},{x:g.x-width/2-8,y:g.y-9},{x:g.x+width/2+8,y:g.y-9},{x:g.x,y:g.y-22},{x:g.x,y:g.y+24}];
+  const obstacles=drawingSlots.map(s=>({x:s.x*w/100,y:s.y*h/100,width:layout.nodeWidth+6,height:layout.nodeHeight+6})).concat(layout.zones.map(z=>({x:z.x*w/100+Math.min(z.w*w/100-6,z.name.length*6+14)/2,y:z.y*h/100+9,width:Math.min(z.w*w/100-6,z.name.length*6+14),height:18})),labels);
+  for(const point of anchors){const b={...point,width,height};if(b.x-width/2<5||b.x+width/2>w-5||b.y-height/2<5||b.y+height/2>h-5)continue;
+   if(obstacles.every(o=>Math.abs(o.x-b.x)>=(o.width+b.width)/2||Math.abs(o.y-b.y)>=(o.height+b.height)/2)){labels.push(b);return b;}}
+  return null;
+ }
+ let labelMarkup='',markup='<defs>'+marker('arrow-active','var(--cyan)')+marker('arrow-preview','var(--gold)')+marker('arrow-failed','var(--red)')+marker('arrow-pending','var(--muted)')+'</defs>';
  for(const [a,b] of wiring()){
   const g=geometry(a,b),info=relation(a,b),active=has(a,b),down=active&&(failed===a||failed===b),missingRequired=!active&&[a,b].every(id=>id===0||slots().find(s=>s.id===id)?.required);
-  const control=!!layout&&/Ajustar|Planificar|Scheduling|Política|Rol|Métrica|Cifrado|Auditoría|Control|Cobertura|Seguimiento/i.test(info?.label||'');
+  const control=!!m().events&&/Ajustar|Planificar|Scheduling|Política|Rol|Métrica|Cifrado|Auditoría|Control|Cobertura|Seguimiento/i.test(info?.label||'');
   const markerId=down?'arrow-failed':active?'arrow-active':missingRequired?'arrow-preview':'arrow-pending';
   markup+='<path class="edge-base" d="'+g.d+'"/><path class="'+(down?'down':active?(running?'flow':control?'control-edge':'active-edge'):missingRequired?'required-route':'pending-route')+'" d="'+g.d+'" marker-end="url(#'+markerId+')"/>';
-  if(w>=620&&info&&(active||missingRequired&&!blind())){markup+='<text class="edge-label'+(down?' edge-warning':'')+'" x="'+g.x+'" y="'+(g.y-9)+'" text-anchor="middle">'+info.label+'</text>';}
+  if(w>=550&&info&&(active||missingRequired&&!blind())){const point=labelPosition(g,info.label);if(point)labelMarkup+='<text class="edge-label'+(down?' edge-warning':'')+'" x="'+point.x+'" y="'+point.y+'" text-anchor="middle">'+info.label+'</text>';}
  }
- $('edges').innerHTML=markup;
+ $('edges').innerHTML=markup+labelMarkup;
  window.redScene?.update(drawingSlots,nodes,type,failed);positionSlotMenu();
  if(activeSlot!==undefined)document.querySelector('[data-slot="'+activeSlot+'"]')?.focus({preventScroll:true});
 }
@@ -282,7 +298,7 @@ function render(){
  document.documentElement.dataset.awsCampaign=(scenario(world)||isSystem(world))?'true':'false';document.documentElement.dataset.challenge=blind()?'true':'false';document.documentElement.dataset.advanced=d.events?'true':'false';
  $('play').dataset.action=hand?'place':'inspect';
  $('favoriteMission').setAttribute('aria-pressed',favorites.has(world));$('favoriteMission').setAttribute('aria-label',favorites.has(world)?'Quitar de favoritos':'Añadir a favoritos');$('favoriteMission').title=$('favoriteMission').getAttribute('aria-label');$('favoriteMission').disabled=running; $('saveArchitecture').disabled=running;
- $('missionId').textContent=d.id+(isAws(world)&&!d.events?' · '+(d.difficulty||'Associate'):'');$('missionTitle').textContent=d.title;$('missionDesc').textContent=d.desc;$('zone').textContent=d.zone;$('brief').textContent=d.brief+(d.events&&eventCursor<d.events.length?' Prueba actual: '+d.events[eventCursor].scenario:'');
+ $('missionId').textContent=d.id+(isAws(world)&&!d.events?' · '+(d.difficulty||'Associate'):'');$('missionTitle').textContent=d.title;$('missionDesc').textContent=d.desc;$('zone').textContent=d.zone;$('brief').textContent=(d.desc&&d.desc!==d.brief?d.desc+' · ':'')+d.brief+(d.events&&eventCursor<d.events.length?' Prueba actual: '+d.events[eventCursor].scenario:'');
  $('energy').textContent=(d.budget-spend())+' / '+d.budget;$('meter').style.transform='scaleX('+((d.budget-spend())/d.budget)+')';
  $('capacity').textContent=world==='aws'?(simulation&&simulation.failedId!==null?simulation.normalCapacity+' → '+simulation.capacity+' u. (prueba)':evaluation.normalCapacity+' u. normales'):simulation?.normalCapacity!=null?simulation.normalCapacity+' → '+simulation.capacity+' u. (juego)':'';
  $('boardStatus').textContent=running?'Simulando':result===true?'Misión resuelta':result===false?'Requiere revisión':eventCursor>0?'Evento superado':'En construcción';
@@ -307,7 +323,7 @@ function render(){
  $('instruction').textContent=!hand&&d.events&&result!==true?'Evento '+Math.min(eventCursor+1,d.events.length)+' de '+d.events.length+' · '+(d.events[eventCursor]?.scenario||'Todas las pruebas superadas'):hand?(blind()?'Elegí un espacio para ':'Elegí un espacio iluminado para ')+m().catalog[hand].name:result===true?(world==='tutorial'?'Continuá con Siguiente misión.':world==='claude'?'Laboratorio validado. Repasá los conceptos de esta misión.':world==='aws'?'Servicio disponible con capacidad reducida. Continuá con la siguiente misión.':'Solución validada. Continuá con la siguiente misión.'):slots().some(s=>s.required&&!nodes.some(n=>n.id===s.id))?'Colocá el servicio requerido. Los enlaces se activan solos.':'Configuración completa. Validá la solución.';
  $('linkList').innerHTML=wiring().map(([a,b])=>{const info=relation(a,b),active=has(a,b),down=active&&(failed===a||failed===b);return '<div class="link-entry '+(down?'link-warning':active?'':'link-pending')+'"><strong>'+nodeName(a)+' → '+nodeName(b)+'</strong><span>'+(down?'Interrumpida por caída simulada':active?'Activa':'Pendiente')+(blind()&&!active?'':' · '+(info?.label||'Conexión'))+'</span>'+(blind()?'':'<small>'+(info?.description||'')+'</small>')+'</div>';}).join('');
  const required=slots().filter(s=>s.required),filled=required.filter(s=>nodes.some(n=>n.id===s.id)).length;
- $('labProgress').textContent=filled+' / '+required.length+' servicios requeridos';
+ $('labProgress').textContent=filled+'/'+required.length; $('labProgress').title=filled+' de '+required.length+' servicios requeridos';
  $('labProgress').classList.toggle('complete',filled===required.length);
  $('labProgress').setAttribute('aria-label',filled+' de '+required.length+' servicios requeridos colocados');
  const stage=filled===required.length?3:2;document.querySelectorAll('[data-lab-stage]').forEach(e=>{const n=Number(e.dataset.labStage);e.classList.toggle('done',n<stage||n===3&&result===true);e.classList.toggle('current',n===stage);});
@@ -326,7 +342,7 @@ function birdTo(x,y,state=''){const b=$('boardRed');b.style.setProperty('--bird-
 function inspectNode(id,state='inspect'){const [x,y]=positions()[id];birdTo(x,Math.max(17,y-24),state);}
 function terrain(){let grid='',pads='';for(let i=0;i<10;i++){const x=70+i*72.22,y=325+i*10.33;grid+='<path class="gridline" d="M'+x+' '+y+' '+(x+250)+' '+(y-262)+'"/>';}for(let i=0;i<9;i++){const x=70+i*31.25,y=325-i*32.75;grid+='<path class="gridline" d="M'+x+' '+y+' '+(x+650)+' '+(y+93)+'"/>';}for(let i=0;i<15;i++)pads+='<path class="pad" d="M'+(105+i*39)+' '+(322+i*5.7)+'l10 2-5 5-10-2Z"/>';$('terrainGrid').innerHTML=grid;$('terrainPads').innerHTML=pads;}
 function chooseMode(value){
- mode=value;renderGuide();if(value!=='play'){$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');}document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===value));
+ mode=value;if(value!=='play'&&zen)setZen(false);renderGuide();if(value!=='play'){$('missionInfo').classList.remove('info-visible');$('infoToggle').setAttribute('aria-expanded','false');}document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===value));
  ['play','deck','learn','interview','library'].forEach(id=>$(id).classList.toggle('hidden',value==='play'?!['play','deck'].includes(id):id!==value));
  $('learn').innerHTML='<header class="reading-head"><span class="reading-label">LEARN · REPASO</span><h2>Conceptos en esta misión</h2><p>'+m().learn+'</p></header><h3>Servicios y decisiones</h3><ul class="concept-list">'+Object.values(m().catalog).map(t=>'<li>'+mini(t.icon,t.tone)+'<div><strong>'+t.name+'</strong><p>'+t.desc+'</p></div></li>').join('')+'</ul>'+(m().reference?'<p><a href="'+m().reference+'" target="_blank" rel="noopener noreferrer">Material de referencia ↗</a></p>':'')+'<button class="primary" id="backPlay">Volver al tablero</button>';
  $('interview').innerHTML='<header class="reading-head"><span class="reading-label">INTERVIEW · PRÁCTICA</span><h2>Practicá la explicación</h2><p>'+m().question+'</p></header><label for="answer">Tu respuesta (borrador local)</label><textarea id="answer" placeholder="Explicá tus decisiones y trade-offs..."></textarea><details><summary>Revisar conceptos clave</summary><p>'+m().learn+'</p></details>';
@@ -344,7 +360,7 @@ function simulateAdvanced(){
   log((outcome.passed?'✓ ':'✕ ')+event.title+' · '+outcome.detail);
   $('redMessage').textContent=outcome.feedback;
   feedback((outcome.passed?'Evento superado. ':'Revisá la arquitectura. ')+outcome.feedback+' '+outcome.detail);
-  render();const target=failed??nodes.find(n=>n.id!==0)?.id??0;inspectNode(target,outcome.passed?'success':'alert');
+  render();if(result===true)void acknowledge('¡Misión completada!');const target=failed??nodes.find(n=>n.id!==0)?.id??0;inspectNode(target,outcome.passed?'success':'alert');
  },550);
 }
 function simulate(){
@@ -360,7 +376,7 @@ function simulate(){
  log(result?'Todos los objetivos cumplidos':'Detectado: '+m().requirements[simulation.checks.indexOf(false)]);
  const awsSummary=simulation.event|| (world==='aws'&&simulation.failedId!==null?'Caída simulada de una EC2. Capacidad: '+simulation.normalCapacity+' → '+simulation.capacity+' u.'+(result?' La otra instancia mantiene el servicio.':' No se cumplen todos los requisitos.'):'');
  $('redMessage').textContent=awsSummary|| (result?'¡Bien hecho! Cumpliste los objetivos de esta simulación.':m().hint);
- feedback((simulation.event?(result?'Validación correcta. '+simulation.event:'Revisá: '+m().requirements[simulation.checks.indexOf(false)]):awsSummary)||(result?(world==='tutorial'?'Validación correcta. Continuá con Siguiente misión.':'Validación correcta.'):'Revisá: '+m().requirements[simulation.checks.indexOf(false)]));render();inspectNode(failed??target.id,result?'success':'alert');
+ feedback((simulation.event?(result?'Validación correcta. '+simulation.event:'Revisá: '+m().requirements[simulation.checks.indexOf(false)]):awsSummary)||(result?(world==='tutorial'?'Validación correcta. Continuá con Siguiente misión.':'Validación correcta.'):'Revisá: '+m().requirements[simulation.checks.indexOf(false)]));render();if(result===true)void acknowledge('¡Misión completada!');inspectNode(failed??target.id,result?'success':'alert');
  },1250);
 }
 terrain();$('logo').innerHTML=bird();$('logo').querySelector('svg').classList.remove('bird');$('redArt').innerHTML=bird();$('boardRed').innerHTML=bird();
@@ -371,13 +387,13 @@ document.addEventListener('drop',e=>{const slot=e.target.closest('[data-slot]');
 document.addEventListener('dragend',()=>{if(hand&&pending===null&&world!=='tutorial'){hand=null;render();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected!==null&&!$('slotMenu').classList.contains('hidden')){closeSlotMenu();return;}if(e.key==='Escape'&&world!=='tutorial'&&!$('missionInfo').classList.contains('info-visible')){clearActions();feedback('Acción cancelada.');render();}});
 $('replace').onclick=()=>{if(pending!==null&&hand)put(pending,hand,true);};$('cancel').onclick=()=>{clearActions();syncEdges();feedback('Acción cancelada.');render();};
-$('remove').onclick=()=>{if(selected===null||selected===0||running||world==='tutorial')return;const n=nodes.find(n=>n.id===selected);if(!n)return;if(!confirm('¿Quitar '+type(n).name+'? Sus enlaces quedarán pendientes.'))return;nodes=nodes.filter(n=>n.id!==selected);syncEdges();clearActions();invalidate();log('Componente retirado');feedback('Componente retirado.');render();};
+$('remove').onclick=async()=>{if(selected===null||selected===0||running||world==='tutorial')return;const n=nodes.find(n=>n.id===selected),mission=world;if(!n)return;if(!await labConfirm('¿Quitar '+type(n).name+'?','Sus enlaces quedarán pendientes.','Quitar')||running||world!==mission||!nodes.some(x=>x.id===n.id&&x.kind===n.kind))return;nodes=nodes.filter(x=>x.id!==n.id);syncEdges();clearActions();invalidate();log('Componente retirado');feedback(account?'Guardando cambio…':'Componente retirado.');render();void acknowledge('Componente retirado');};
 $('hint').onclick=requestHint; $('quickHint').onclick=()=>{requestHint();info(true);};$('skipTutorial').onclick=()=>{if(running)return;skipped=true;switchWorld(firstAws());};
 $('toggleFailure').onclick=()=>{if(simulation?.failedId==null||running)return;failed=failed===null?simulation.failedId:null;feedback(failed===null?'Vista normal: '+simulation.normalCapacity+' u. de capacidad. Resultado de la prueba conservado.':'Vista de caída: '+simulation.capacity+' u. de capacidad restante.');render();};
 $('advanceMission').onclick=()=>{if(result!==true||running)return;if(isAws(world)){const next=AWS_ORDER[AWS_ORDER.indexOf(world)+1];if(next)switchWorld(next);else chooseMode('learn');}else if(isSystem(world)){const next=SYSTEM_ORDER[SYSTEM_ORDER.indexOf(world)+1];if(next)switchWorld(next);else chooseMode('learn');}else if(world==='claude')chooseMode('learn');};
 $('previousMission').onclick=()=>{const previous=previousMission();if(previous&&!running)switchWorld(previous);};
 $('previousStep').onclick=()=>{if(world==='tutorial'&&phase>1&&!running){phase--;clearActions();feedback('');render();}};
-$('nextMission').onclick=nextStep;$('reset').onclick=reset;$('simulate').onclick=simulate;
+$('nextMission').onclick=nextStep;$('reset').onclick=async()=>{const mission=world;if(running)return;if(nodes.length>1&&!await labConfirm('¿Reiniciar misión?','Se reiniciará el tablero actual. Tu historial de misiones y favoritos se conserva.','Reiniciar'))return;if(!running&&world===mission){reset();void acknowledge('Misión reiniciada');}};$('simulate').onclick=simulate;
 $('exportProgress').onclick=()=>{
  saveProgress();
  const blob=new Blob([encodeProgress({completed:[...completed],lastWorld:world,lastByCampaign,skipped,missions:saved,drafts,favorites:[...favorites],architectures})],{type:'application/json'});
@@ -402,8 +418,14 @@ $('progressFile').onchange=async e=>{
   location.reload();
  }catch(error){$('backupStatus').textContent=error instanceof Error?error.message:'No se pudo importar el archivo.';}
 };
-$('theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{feedback('El navegador no permite pantalla completa.');}};
+$('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';syncChromeTheme();};
+$('zenToggle').onclick=()=>setZen(!zen);
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{zenBeforeFullscreen=zen;setZen(true);await document.documentElement.requestFullscreen();}}catch{if(zenBeforeFullscreen!==null)setZen(zenBeforeFullscreen);zenBeforeFullscreen=null;feedback('El navegador no permite pantalla completa.');}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&zenBeforeFullscreen!==null){setZen(zenBeforeFullscreen);zenBeforeFullscreen=null;}});
+const toolsMenu=$('boardTools');
+toolsMenu.addEventListener('click',event=>{if(event.target.closest('.board-tools-popup button')){toolsMenu.open=false;if(!$('saveDialog').open)toolsMenu.querySelector('summary').focus({preventScroll:true});}});
+document.addEventListener('click',event=>{if(toolsMenu.open&&!toolsMenu.contains(event.target))toolsMenu.open=false;});
+document.addEventListener('keydown',event=>{if(event.key!=='Escape'||window.Swal?.isVisible())return;if(toolsMenu.open){toolsMenu.open=false;toolsMenu.querySelector('summary').focus();return;}if(zen&&!$('missionInfo').classList.contains('info-visible')&&$('slotMenu').classList.contains('hidden')){setZen(false);$('zenToggle').focus();}});
 window.addEventListener('resize',redraw);
 let redrawFrame;new ResizeObserver(()=>{cancelAnimationFrame(redrawFrame);redrawFrame=requestAnimationFrame(redraw)}).observe($('canvas'));
 function info(open){$('missionInfo').classList.toggle('info-visible',open);$('infoToggle').setAttribute('aria-expanded',open);if(open)$('closeInfo').focus();else $('infoToggle').focus();}
@@ -411,6 +433,9 @@ $('infoToggle').onclick=()=>info(!$('missionInfo').classList.contains('info-visi
 $('worldPicker').onchange=e=>{switchWorld(e.target.value==='aws'?firstAws():e.target.value==='system'?firstSystem():e.target.value);e.target.value=worldFamily(world);};$('awsPicker').onchange=e=>{switchWorld(e.target.value);e.target.value=world;};$('systemPicker').onchange=e=>{switchWorld(e.target.value);e.target.value=world;};$('modePicker').onchange=e=>chooseMode(e.target.value);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('missionInfo').classList.contains('info-visible'))info(false);});
 function view(scene){$('rotateView').classList.toggle('hidden',!scene||!window.redScene);$('canvas').classList.toggle('scene',scene);$('canvas').classList.toggle('map',!scene);$('sceneView').setAttribute('aria-pressed',scene);$('mapView').setAttribute('aria-pressed',!scene);redraw();}
+$('orientationView').onclick=()=>{orientation=orientation==='vertical'?'horizontal':'vertical';try{localStorage.setItem('red-bird-orientation',orientation);}catch{}$('orientationView').textContent=orientation==='vertical'?'Vertical':'Horizontal';$('orientationView').setAttribute('aria-label','Orientación actual: '+orientation+'. Cambiar orientación');redraw();};
+$('orientationView').textContent=orientation==='vertical'?'Vertical':'Horizontal';
+$('orientationView').setAttribute('aria-label','Orientación actual: '+orientation+'. Cambiar orientación');
 $('sceneView').onclick=()=>view(true);$('mapView').onclick=()=>view(false);$('rotateView').onclick=()=>window.redScene?.rotate();window.addEventListener('red-scene-ready',redraw);
 let patrol=0;setInterval(()=>{if(!running&&selected===null&&!hand&&result===null&&mode==='play'&&world!=='tutorial'){const [x,y]=[[25,22],[48,16],[83,24],[72,35]][patrol++%4];birdTo(x,y);}},4000);
 function libraryItems(){
@@ -429,28 +454,28 @@ function renderLibraryList(){
  const text=id=>escapeXml(worlds[id].title),meta=id=>escapeXml(worldFamily(id)==='aws'?'AWS · '+(worlds[id].difficulty||'Associate'):'System Design')+' · '+(completed.has(id)?'Resuelta':'Pendiente');
  $('libraryList').innerHTML='<h3>Misiones favoritas · '+marks.length+'</h3><div class="library-grid">'+(marks.map(id=>'<article class="library-card"><small>'+meta(id)+'</small><h4>'+text(id)+'</h4><div><button data-open-mission="'+id+'">Abrir misión</button><button data-unfavorite="'+id+'" aria-label="Quitar favorito '+text(id)+'">Quitar</button></div></article>').join('')||'<p class="muted">Todavía no hay favoritos que coincidan.</p>')+'</div><h3>Arquitecturas guardadas · '+plans.length+'</h3><div class="library-grid">'+(plans.map(a=>'<article class="library-card"><small>'+meta(a.missionId)+'</small><h4>'+escapeXml(a.name)+'</h4><p>'+text(a.missionId)+' · '+escapeXml(new Date(a.createdAt).toLocaleDateString())+'</p><div><button data-open-plan="'+a.id+'">Recuperar plano</button><button data-delete-plan="'+a.id+'" aria-label="Eliminar plano '+escapeXml(a.name)+'">Eliminar</button></div></article>').join('')||'<p class="muted">Guardá una copia de tu tablero para revisarla después.</p>')+'</div>';
 }
-function openPlan(id){
+async function openPlan(id){
  const a=architectures.find(x=>x.id===id);if(!a||running)return;
- if(!confirm('¿Recuperar este plano? Reemplazará la configuración actual de esta misión, sin borrar la copia guardada ni el historial.'))return;
- switchWorld(a.missionId);nodes=a.nodes.map(n=>({...n}));eventCursor=0;syncEdges();clearActions();invalidate();logs=['Plano guardado recuperado'];chooseMode('play');render();
+ if(!await labConfirm('¿Recuperar este plano?','Reemplazará la configuración actual sin borrar la copia ni el historial.','Recuperar')||running||!architectures.some(x=>x.id===id))return;
+ switchWorld(a.missionId);nodes=a.nodes.map(n=>({...n}));eventCursor=0;syncEdges();clearActions();invalidate();logs=['Plano guardado recuperado'];chooseMode('play');render();void acknowledge('Arquitectura recuperada');
 }
-function diagramText(){return diagramSvg(m(),blueprints[world],nodes,edges);}
+function diagramText(){const size=orientation==='vertical'?[1000,1300]:[1440,800];const layout=projectDiagram(blueprints[world],orientation,size[0]-80,size[1]-150,!!m().events);layout.relationships=Object.fromEntries(edges.map(([a,b])=>[a+':'+b,relation(a,b)?.label||'Dependencia']));return diagramSvg(m(),layout,nodes,edges);}
 function downloadBlob(blob,extension){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='red-bird-'+world+'.'+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportDiagram(format){
  const svg=diagramText();
  if(format==='svg'){downloadBlob(new Blob([svg],{type:'image/svg+xml'}),'svg');return;}
- if(format==='print'){const printWindow=window.open('','_blank');if(!printWindow){$('exportStatus').textContent='Permití ventanas emergentes para imprimir.';return;}printWindow.document.write('<!doctype html><html><head><title>Red Bird Lab</title><style>@page{size:landscape;margin:10mm}body{margin:0}svg{width:100%;height:auto}</style></head><body>'+svg+'</body></html>');printWindow.document.close();printWindow.focus();setTimeout(()=>printWindow.print(),250);return;}
+ if(format==='print'){const printWindow=window.open('','_blank');if(!printWindow){$('exportStatus').textContent='Permití ventanas emergentes para imprimir.';return;}printWindow.document.write('<!doctype html><html><head><title>Red Bird Lab</title><style>@page{size:'+ (orientation==='vertical'?'portrait':'landscape') +';margin:10mm}body{margin:0}svg{width:100%;height:auto}</style></head><body>'+svg+'</body></html>');printWindow.document.close();printWindow.focus();setTimeout(()=>printWindow.print(),250);return;}
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
  try{const img=new Image();img.src=url;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('No se pudo crear la imagen.');downloadBlob(blob,'png');}finally{URL.revokeObjectURL(url);}
 }
 $('openLibrary').onclick=()=>chooseMode('library');
-$('favoriteMission').onclick=()=>{if(favorites.has(world))favorites.delete(world);else favorites.add(world);feedback(favorites.has(world)?'Misión guardada en Favorites.':'Misión retirada de Favorites.');render();};
+$('favoriteMission').onclick=()=>{if(favorites.has(world))favorites.delete(world);else favorites.add(world);const mission=world,marked=favorites.has(mission),message=marked?'Diagrama añadido a favoritos':'Diagrama retirado de favoritos';feedback(account?'Guardando favorito…':message);render();void acknowledge(message,()=>favorites.has(mission)===marked);};
 $('saveArchitecture').onclick=()=>{$('planName').value=m().title;$('saveDialog').showModal();};
 $('cancelSave').onclick=()=>$('saveDialog').close();
-$('savePlanForm').onsubmit=e=>{e.preventDefault();const name=$('planName').value.trim();if(!name)return;if(architectures.length>=500){feedback('La biblioteca admite 500 planos.');$('saveDialog').close();return;}architectures.push({id:crypto.randomUUID(),missionId:world,name:name.slice(0,100),nodes:nodes.map(n=>({...n})),createdAt:new Date().toISOString()});$('saveDialog').close();feedback('Copia de arquitectura guardada.');saveProgress();};
+$('savePlanForm').onsubmit=e=>{e.preventDefault();const name=$('planName').value.trim();if(!name)return;if(architectures.length>=500){feedback('La biblioteca admite 500 planos.');$('saveDialog').close();return;}architectures.push({id:crypto.randomUUID(),missionId:world,name:name.slice(0,100),nodes:nodes.map(n=>({...n})),createdAt:new Date().toISOString()});$('saveDialog').close();feedback(account?'Guardando arquitectura…':'Copia de arquitectura guardada.');saveProgress();void acknowledge('Arquitectura guardada');};
 $('downloadDiagram').onclick=()=>$('exportDialog').showModal();
-$('exportDialog').addEventListener('click',async e=>{const b=e.target.closest('[data-export]');if(!b)return;try{await exportDiagram(b.dataset.export);$('exportDialog').close();}catch{$('exportStatus').textContent='No se pudo exportar el diagrama.';}});
-$('library').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.openMission){switchWorld(b.dataset.openMission);chooseMode('play');}if(b.dataset.unfavorite){favorites.delete(b.dataset.unfavorite);saveProgress();renderLibraryList();}if(b.dataset.openPlan)openPlan(b.dataset.openPlan);if(b.dataset.deletePlan&&confirm('¿Eliminar esta copia guardada?')){const i=architectures.findIndex(a=>a.id===b.dataset.deletePlan);if(i>=0)architectures.splice(i,1);saveProgress();renderLibraryList();}});
+$('exportDialog').addEventListener('click',async e=>{const b=e.target.closest('[data-export]');if(!b)return;try{await exportDiagram(b.dataset.export);$('exportDialog').close();if(b.dataset.export!=='print')labToast('Diagrama descargado');}catch{$('exportStatus').textContent='No se pudo exportar el diagrama.';labToast('No se pudo exportar el diagrama','error');}});
+$('library').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.openMission){switchWorld(b.dataset.openMission);chooseMode('play');}if(b.dataset.unfavorite){favorites.delete(b.dataset.unfavorite);saveProgress();renderLibraryList();}if(b.dataset.openPlan)openPlan(b.dataset.openPlan);if(b.dataset.deletePlan&&await labConfirm('¿Eliminar esta copia guardada?','Esta copia se eliminará de la biblioteca. Tu misión y el historial no cambiarán.','Eliminar')){const i=architectures.findIndex(a=>a.id===b.dataset.deletePlan);if(i>=0){architectures.splice(i,1);saveProgress();renderLibraryList();void acknowledge('Arquitectura eliminada');}}});
 window.addEventListener('beforeunload',e=>{if(account&&syncActive){e.preventDefault();e.returnValue='';}});
 window.addEventListener('focus',async()=>{if(!initialized||!location.pathname.startsWith('/architecture-game/'))return;try{const r=await fetch('/api/game/state',{cache:'no-store'});if(r.ok){const d=await r.json();if((d.authenticated?d.accountId:null)!==account)location.reload();}}catch{}});
-startGame();
+setZen(false);syncChromeTheme();startGame();

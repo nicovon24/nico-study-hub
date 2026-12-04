@@ -19,8 +19,12 @@ test.describe("motor de estudio",()=>{
     await option.check();
     await page.getByRole("button",{name:"Confirmar respuesta"}).click();
     await expect(page.getByText(/Respuesta (correcta|incorrecta)/).first()).toBeVisible({timeout:15000});
-    page.once("dialog",d=>d.accept());
     await page.getByRole("button",{name:"Finalizar"}).click();
+    await expect(page.getByRole("dialog",{name:"¿Finalizar la sesión?"})).toBeVisible();
+    await page.getByRole("button",{name:"Cancelar",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible();
+    await page.getByRole("button",{name:"Finalizar"}).click();
+    await page.getByRole("button",{name:"Finalizar examen"}).click();
     await expect(page.getByRole("heading",{name:"Resultados"})).toBeVisible({timeout:15000});
     await page.getByLabel("Notas personales").fill("Nota sintética de test");
     await page.getByRole("button",{name:"Guardar nota"}).click();
@@ -66,8 +70,12 @@ test.describe("motor de estudio",()=>{
     await expect(page.locator(".quiz-shell")).toHaveAttribute("data-focus","false");
     await page.reload();
     await expect(page.locator("fieldset input").first()).toBeChecked();
-    page.once("dialog",d=>d.accept());
     await page.getByRole("button",{name:"Finalizar"}).click();
+    await expect(page.getByRole("dialog",{name:"¿Finalizar la sesión?"})).toBeVisible();
+    await page.getByRole("button",{name:"Cancelar",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible();
+    await page.getByRole("button",{name:"Finalizar"}).click();
+    await page.getByRole("button",{name:"Finalizar examen"}).click();
     await expect(page.getByRole("heading",{name:"Resultados"})).toBeVisible({timeout:20000});
     await expect(page.getByText("SKIPPED",{exact:true})).toBeVisible();
   });

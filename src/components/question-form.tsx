@@ -13,6 +13,7 @@ export function QuestionForm({ index, total, mode, type, options, selected, conf
   const [remaining,setRemaining]=useState<number|null>(null);
   const start=useRef(0);
   const seconds=useRef<HTMLInputElement>(null);
+  const confirming=useRef(false);
   const router=useRouter();
   useEffect(()=>{start.current=Date.now();},[]);
   useEffect(()=>{
@@ -65,7 +66,15 @@ export function QuestionForm({ index, total, mode, type, options, selected, conf
           <details className="quiz-palette"><summary className="quiz-icon" aria-label="Navegador de preguntas" title="Navegador de preguntas"><QuizIcon name="grid"/></summary><div className="quiz-popover quiz-palette-panel"><h3>Navegación</h3><div className="quiz-grid">{statuses.map((done,i)=><PendingButton type="submit" name="intent" value={"jump:"+i} disabled={saving||i===index} className={i===index?"button":"secondary"} key={i} aria-current={i===index?"step":undefined} aria-label={"Ir a pregunta "+(i+1)+(done?", respondida":"")+(flagged[i]?", marcada":"")}>{i+1}{done?" ✓":""}{flagged[i]?" ⚑":""}</PendingButton>)}</div></div></details>
           {mode==="EXAM"&&<FocusToggle/>}
           <PendingButton iconOnly disabled={saving} name="intent" value="exit" className="quiz-icon" aria-label="Guardar y salir" title="Guardar y salir"><QuizIcon name="exit"/></PendingButton>
-          <PendingButton disabled={saving} name="intent" value="finish" className={mode==="EXAM"&&index===total-1?"button quiz-finish":"secondary quiz-finish"} onClick={e=>{if(!window.confirm("¿Finalizar la sesión? Las preguntas sin respuesta quedarán omitidas."))e.preventDefault();}}>Finalizar</PendingButton>
+          <PendingButton disabled={saving} name="intent" value="finish" className={mode==="EXAM"&&index===total-1?"button quiz-finish":"secondary quiz-finish"} onClick={async e=>{
+            e.preventDefault();if(confirming.current)return;
+            const button=e.currentTarget,form=button.form;confirming.current=true;
+            try{
+              const {default:Swal}=await import("sweetalert2");
+              const result=await Swal.fire({heightAuto:false,title:"¿Finalizar la sesión?",text:"Las preguntas sin respuesta quedarán omitidas.",icon:"warning",showCancelButton:true,confirmButtonText:"Finalizar examen",cancelButtonText:"Cancelar",focusCancel:true,allowOutsideClick:false,customClass:{popup:"study-confirm-popup"},showClass:{popup:""},hideClass:{popup:""}});
+              if(result.isConfirmed&&form?.isConnected&&button.isConnected&&!button.disabled)form.requestSubmit(button);
+            }finally{confirming.current=false;}
+          }}>Finalizar</PendingButton>
         </div>
       </footer>
     </form>

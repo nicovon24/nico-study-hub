@@ -19,3 +19,6 @@ Keep GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET, DATABASE_URL and DATAB
 5. Deploy, then verify login, guest access, favorites and cloud resume. Do not upload private question banks or local environment files.
 
 Automated tests exercise guest and signed test sessions against Neon Development, not external Google authentication. The additive production migration is applied after the owner approves release. Verify the real Google sign-in separately from the automated signed-session checks.
+
+## V4 workspace
+Presentation uses a vertical map by default; horizontal orientation and 3D remain selectable. The compact catalog moves to the side on desktop and a horizontal tray on mobile. The selected orientation is an independent browser preference, not part of synchronized mission state. SVG/PNG/print use the projected architecture. SweetAlert2 is bundled locally for action notifications and confirmation dialogs; account saves are acknowledged only after cloud persistence.

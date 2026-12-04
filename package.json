@@ -27,6 +27,7 @@
     "react-dom": "^19.2.0",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
+    "sweetalert2": "11.26.26",
     "three": "0.187.0"
   },
   "devDependencies": {
