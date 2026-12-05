@@ -40,6 +40,7 @@ async function cloudRequest(body){
  const data=await response.json();profileRevision=data.profileRevision;revisions=data.revisions;return data;
 }
 function saveProgress(){
+ if(!initialized)return;
  snapshotMission();
  const campaign=progressCampaign(world);if(campaign)lastByCampaign[campaign]=world;
  const serialized=JSON.stringify(accountPayload());
@@ -67,17 +68,30 @@ async function cloudAttempt(index){
  const data=await cloudRequest({type:'attempt',missionId:world,nodes,eventIndex:index,requestId:crypto.randomUUID(),revision:revisions[world]||0,profileRevision});
  return data.result.simulation;
 }
+let loadingGame=false;
+function setGameLoading(error=false){
+ const overlay=$('labLoading');overlay.hidden=false;overlay.dataset.state=error?'error':'loading';
+ document.querySelector('.top').inert=true;document.querySelector('main').inert=true;
+ $('loadTitle').textContent=error?'No pudimos cargar el laboratorio':'Preparando tu laboratorio';
+ $('loadMessage').textContent=error?'Tu progreso sigue guardado. Comprobá la conexión y volvé a intentar.':'Recuperando tus misiones y progreso de estudio.';
+ $('loadRetry').hidden=!error;if(error)$('loadRetry').focus();
+}
 async function startGame(){
- document.body.inert=true;
+ if(loadingGame||initialized)return;loadingGame=true;setGameLoading();
  if(location.pathname.startsWith('/architecture-game/')){
-  try{const response=await fetch('/api/game/state',{cache:'no-store'});if(!response.ok)throw new Error();const cloud=await response.json();
-   if(cloud.authenticated){account=cloud.accountId;$('importProgress').hidden=true;profileRevision=cloud.profileRevision;revisions=cloud.revisions;storageKey='red-bird-lab:account:'+account;try{const pending=localStorage.getItem(storageKey+':pending');if(pending){localStorage.setItem(storageKey+':unsynced',pending);localStorage.removeItem(storageKey+':pending');}if(localStorage.getItem(storageKey+':unsynced'))$('recoverBackup').hidden=false;}catch{}initialProgress=decodeProgress(JSON.stringify(cloud.data),worlds,blueprints);}
-   else initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);
-  }catch{$('saveStatus').textContent='No se pudo cargar tu estudio. Recargá para reintentar.';return;}
+  try{const response=await fetch('/api/game/state',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error();const cloud=await response.json();
+   if(cloud.authenticated!==true&&cloud.authenticated!==false)throw new Error();
+   $('recoverBackup').hidden=true;
+   if(cloud.authenticated){if(typeof cloud.accountId!=='string'||cloud.data?.version!==1)throw new Error();account=cloud.accountId;$('importProgress').hidden=true;profileRevision=cloud.profileRevision;revisions=cloud.revisions;storageKey='red-bird-lab:account:'+account;try{const pending=localStorage.getItem(storageKey+':pending');if(pending){localStorage.setItem(storageKey+':unsynced',pending);localStorage.removeItem(storageKey+':pending');}if(localStorage.getItem(storageKey+':unsynced'))$('recoverBackup').hidden=false;}catch{}initialProgress=decodeProgress(JSON.stringify(cloud.data),worlds,blueprints);}
+   else{account=null;storageKey=LAB_STORAGE;profileRevision=0;revisions={};$('importProgress').hidden=false;try{initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);}catch{initialProgress=emptyProgress();}}
+  }catch{loadingGame=false;setGameLoading(true);return;}
  }else{try{initialProgress=decodeProgress(localStorage.getItem(LAB_STORAGE),worlds,blueprints);}catch{}}
  drafts=initialProgress.drafts;saved=initialProgress.missions;completed=new Set(initialProgress.completed);lastByCampaign=initialProgress.lastByCampaign;skipped=initialProgress.skipped;favorites=new Set(initialProgress.favorites);architectures=initialProgress.architectures;
  world=resumeWorld(initialProgress);document.querySelectorAll('button[data-world]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.world===worldFamily(world)));
- initialized=true;document.body.inert=false;if(!restoreMission(world))reset();else{$('redMessage').textContent=simulation?.event||'Continuá tu práctica donde la dejaste.';render();}chooseMode('play');
+ try{
+  if(!restoreMission(world))reset();else{$('redMessage').textContent=simulation?.event||'Continuá tu práctica donde la dejaste.';render();}chooseMode('play');
+  initialized=true;loadingGame=false;$('labLoading').hidden=true;document.querySelector('.top').inert=false;document.querySelector('main').inert=false;saveProgress();
+ }catch{loadingGame=false;setGameLoading(true);}
 }
 function restoreMission(key){
  const state=saved[key];if(!state)return false;
@@ -478,4 +492,4 @@ $('exportDialog').addEventListener('click',async e=>{const b=e.target.closest('[
 $('library').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.openMission){switchWorld(b.dataset.openMission);chooseMode('play');}if(b.dataset.unfavorite){favorites.delete(b.dataset.unfavorite);saveProgress();renderLibraryList();}if(b.dataset.openPlan)openPlan(b.dataset.openPlan);if(b.dataset.deletePlan&&await labConfirm('¿Eliminar esta copia guardada?','Esta copia se eliminará de la biblioteca. Tu misión y el historial no cambiarán.','Eliminar')){const i=architectures.findIndex(a=>a.id===b.dataset.deletePlan);if(i>=0){architectures.splice(i,1);saveProgress();renderLibraryList();void acknowledge('Arquitectura eliminada');}}});
 window.addEventListener('beforeunload',e=>{if(account&&syncActive){e.preventDefault();e.returnValue='';}});
 window.addEventListener('focus',async()=>{if(!initialized||!location.pathname.startsWith('/architecture-game/'))return;try{const r=await fetch('/api/game/state',{cache:'no-store'});if(r.ok){const d=await r.json();if((d.authenticated?d.accountId:null)!==account)location.reload();}}catch{}});
-setZen(false);syncChromeTheme();startGame();
+$('loadRetry').onclick=startGame;setZen(false);syncChromeTheme();startGame();

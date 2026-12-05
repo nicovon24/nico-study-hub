@@ -210,3 +210,25 @@ test("compact laptop workspace and Zen preserve the tutorial and navigation",asy
  const toolbar=await lab.locator(".board-head").boundingBox();expect(toolbar!.height).toBeLessThan(45);
  expect(await lab.locator("body").evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });
+
+test("architecture loader handles delayed cloud state and allows retry",async({page})=>{
+ let release:()=>void=()=>{},count=0,blocked=true;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ await page.route("**/api/game/state",async route=>{
+  if(route.request().method()!=="GET"){await route.continue();return;}
+  count++;if(blocked){await gate;await route.fulfill({status:503,contentType:"application/json",body:'{"error":"test failure"}'});}
+  else await route.continue();
+ });
+ await page.goto("/architecture-game");
+ const lab=page.frameLocator("iframe");
+ await expect.poll(()=>count).toBeGreaterThanOrEqual(1);
+ await expect(lab.locator("#labLoading")).toBeVisible();
+ await expect(lab.locator("#loadTitle")).toHaveText("Preparando tu laboratorio");
+ await expect(lab.locator("main")).toHaveAttribute("inert","");
+ release();
+ await expect(lab.locator("#loadTitle")).toHaveText("No pudimos cargar el laboratorio");
+ blocked=false;await lab.getByRole("button",{name:"Reintentar"}).click();
+ await expect(lab.locator("#labLoading")).toBeHidden();
+ await expect(lab.locator("#canvas")).toBeVisible();
+ await expect(lab.locator("#skipTutorial")).toBeVisible();
+});

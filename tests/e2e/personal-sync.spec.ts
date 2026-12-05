@@ -67,6 +67,12 @@ test("signed account syncs across browsers and rejects stale writes and other ac
  await expect(lab.locator("#saveStatus")).toHaveText("Sincronizado con tu cuenta",{timeout:60000});
  const state=await (await first.request.get("/api/game/state")).json();
  expect(state.accountId).toBe(user.id);expect(state.data.favorites).toContain("aws-04");expect(state.data.completed).toContain("aws-04");
+ await page.goto("/history?mode=ARCHITECTURE");
+ await expect(page.getByRole("heading",{name:"Simulaciones de arquitectura"})).toBeVisible();
+ await expect(page.getByRole("row").filter({hasText:"Aprobado"})).toContainText("100%");
+ const isolatedHistory=await third.newPage();await isolatedHistory.goto("/history?mode=ARCHITECTURE");
+ await expect(isolatedHistory.getByText("No hay simulaciones registradas para estos filtros.")).toBeVisible();
+
  const otherPage=await second.newPage();await otherPage.goto("/architecture-game");
  const secondLab=otherPage.frameLocator("iframe");
  await expect(secondLab.locator("#awsPicker")).toHaveValue("aws-04");

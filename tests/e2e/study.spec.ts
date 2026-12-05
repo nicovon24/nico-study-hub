@@ -78,6 +78,11 @@ test.describe("motor de estudio",()=>{
     await page.getByRole("button",{name:"Finalizar examen"}).click();
     await expect(page.getByRole("heading",{name:"Resultados"})).toBeVisible({timeout:20000});
     await expect(page.getByText("SKIPPED",{exact:true})).toBeVisible();
+    await expect(page.getByText("No aprobado",{exact:true})).toBeVisible();
+    const result=await page.locator(".history-score strong").textContent();
+    await page.getByRole("link",{name:"Volver al historial"}).click();
+    await expect(page.getByRole("row").filter({hasText:"No aprobado"})).toContainText(result!);
+
   });
 });
 

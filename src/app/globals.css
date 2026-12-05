@@ -147,3 +147,23 @@ body:has(.quiz-shell[data-focus="true"]) { overflow:hidden; }.app-shell:has(.qui
 @media(max-width:600px){.architecture-game-bar .architecture-account .account-link{font-size:.67rem;padding:4px 5px;max-width:100px}}
 .architecture-game[data-lab-theme="dark"] .architecture-game-bar a{color:#f4f7f9;background:#192b40;border-color:#314760}
 .architecture-game[data-lab-theme="light"] .architecture-game-bar a{color:#152d46;background:#fff;border-color:#9aafc4}
+.history-score{display:inline-flex;flex-direction:column;gap:1px;font-variant-numeric:tabular-nums}
+.history-score strong{font-weight:750;white-space:nowrap}
+.history-score small,.history-attempts{display:block;font-size:.74rem;white-space:nowrap}
+.result-badge{display:inline-flex;align-items:center;border:1px solid currentColor;padding:3px 8px;border-radius:6px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.result-pass{color:var(--success);background:color-mix(in srgb,var(--success) 8%,var(--surface))}
+.result-fail{color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,var(--surface))}
+.result-detail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.architecture-route-loading{min-height:100dvh;display:grid;place-items:center;background:#0b1423;color:#f4f7f9;padding:24px}
+.architecture-route-loading-card{text-align:center;display:grid;justify-items:center;gap:12px;max-width:385px}
+.architecture-route-loading-card>span{color:#ff6568;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.architecture-route-loading-card h1{font-size:1.25rem;letter-spacing:-.025em;margin:0}
+.architecture-route-loading-card p{color:#a5bacd;font-size:.86rem;margin:0}
+.architecture-route-loading-nodes{display:grid;position:relative;justify-items:center;align-items:center;grid-template-rows:repeat(3,1fr);width:130px;height:98px}
+.architecture-route-loading-nodes:before{content:"";position:absolute;top:12px;bottom:12px;left:50%;border-left:2px dashed #314760}
+.architecture-route-loading-nodes i{width:64px;height:19px;z-index:1;background:#192b40;border:1px solid #314760;border-radius:5px;animation:architecture-node-pulse 1.25s ease-in-out infinite}
+.architecture-route-loading-nodes i:nth-child(2){width:89px;animation-delay:.15s}.architecture-route-loading-nodes i:nth-child(3){animation-delay:.3s}
+.architecture-route-loading-track{width:150px;height:3px;background:#314760;border-radius:8px;overflow:hidden}
+.architecture-route-loading-track:after{content:"";display:block;width:45%;height:100%;background:#f5c56b;border-radius:8px;animation:architecture-track 1.1s ease-in-out infinite alternate}
+@keyframes architecture-node-pulse{50%{border-color:#66cbe8;background:#214052}}@keyframes architecture-track{to{transform:translateX(125%)}}
+@media(prefers-reduced-motion:reduce){.architecture-route-loading-nodes i,.architecture-route-loading-track:after{animation:none}}
