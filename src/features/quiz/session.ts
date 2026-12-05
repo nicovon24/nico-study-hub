@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import type { Prisma, StudySession } from "@/generated/prisma/client";
 import { bankFor } from "./catalog";
 import { exactMatch, selectQuestions, selectExam, rankReview, shuffle } from "./rules";
+import { deriveProgress } from "./progress";
 import { tracks, type Module, type Filters, type SessionItem } from "./types";
 
 export function itemsOf(session: StudySession): SessionItem[] {
@@ -19,13 +20,13 @@ export async function startSession(userId: string, module: Module, filters: Filt
   if (mode === "REVIEW") {
     const [marks,progress,attempts]=await Promise.all([
       db().bookmark.findMany({where:{userId}}),
-      db().questionProgress.findMany({where:{userId}}),
-      db().questionAttempt.groupBy({by:["topic","outcome"],where:{userId,module,outcome:{not:"SKIPPED"}},_count:{_all:true}}),
+      db().questionAttempt.findMany({where:{userId,session:{status:"COMPLETED"},outcome:{not:"SKIPPED"}},select:{questionId:true,outcome:true,answeredAt:true},orderBy:[{answeredAt:"asc"},{id:"asc"}]}),
+      db().questionAttempt.groupBy({by:["topic","outcome"],where:{userId,module,session:{status:"COMPLETED"},outcome:{not:"SKIPPED"}},_count:{_all:true}}),
     ]);
     const topics=new Map<string,{total:number;correct:number}>();
     for(const a of attempts){const t=topics.get(a.topic)??{total:0,correct:0};t.total+=a._count._all;if(a.outcome==="CORRECT")t.correct+=a._count._all;topics.set(a.topic,t);}
     const weak=[...topics].filter(([,t])=>t.total>=3&&t.correct/t.total<.7).map(([topic])=>topic);
-    selected=rankReview(bank,filters,progress,marks.map(m=>m.questionId),weak,review,count);
+    selected=rankReview(bank,filters,deriveProgress(progress),marks.map(m=>m.questionId),weak,review,count);
   } else selected=mode==="EXAM"?selectExam(bank,filters,count):selectQuestions(bank,filters,count);
   if (!selected.length) return null;
   const items = selected.map(question => ({ question, optionIds: shuffle(question.options.map(o => o.id)), selected: [], seconds: 0 }));
@@ -41,14 +42,7 @@ async function saveAttempt(tx: Prisma.TransactionClient, session: StudySession, 
     selectedOptionIds: item.selected, outcome, score: outcome === "CORRECT" ? 1 : 0, responseSeconds: item.seconds,
     feedback: q.explanation, snapshot: q as unknown as Prisma.InputJsonValue,
   } });
-  if (outcome !== "SKIPPED") {
-    const prior = await tx.questionProgress.findUnique({ where: { userId_questionId: { userId: session.userId, questionId: q.id } } });
-    const consecutiveCorrect = outcome === "CORRECT" ? (prior?.consecutiveCorrect ?? 0) + 1 : 0;
-    const days = [1, 1, 3, 7, 14, 30][Math.min(consecutiveCorrect, 5)];
-    const lastAttemptAt = new Date();
-    const values = { attempts: (prior?.attempts ?? 0) + 1, incorrectCount: (prior?.incorrectCount ?? 0) + (outcome === "INCORRECT" ? 1 : 0), consecutiveCorrect, lastOutcome: outcome as "CORRECT" | "INCORRECT", lastAttemptAt, nextReviewAt: new Date(lastAttemptAt.getTime()+days*86400000) };
-    await tx.questionProgress.upsert({ where: { userId_questionId: { userId: session.userId, questionId: q.id } }, create: { userId: session.userId, questionId: q.id, ...values }, update: values });
-  }
+
 }
 async function lockedSession(tx: Prisma.TransactionClient, userId: string, sessionId: string) {
   await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
@@ -111,6 +105,18 @@ export async function abandonSession(userId:string,sessionId:string){
   const session=await lockedSession(tx,userId,sessionId);
   if(!session)return false;
   if(session.status==="ACTIVE")await tx.studySession.update({where:{id:sessionId},data:{status:"ABANDONED",endedAt:new Date()}});
+  return true;
+ },{maxWait:15000});
+}
+
+
+export async function deleteAbandonedSession(userId:string,sessionId:string){
+ return db().$transaction(async tx=>{
+  const session=await lockedSession(tx,userId,sessionId);
+  if(session?.status!=="ABANDONED")return false;
+  await tx.questionAttempt.deleteMany({where:{userId,sessionId}});
+  const result=await tx.studySession.deleteMany({where:{id:sessionId,userId,status:"ABANDONED"}});
+  if(result.count!==1)throw new Error("No se pudo eliminar la sesión");
   return true;
  },{maxWait:15000});
 }
