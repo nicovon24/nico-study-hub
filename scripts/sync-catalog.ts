@@ -12,7 +12,7 @@ async function main() {
   const prisma = new PrismaClient({adapter:new PrismaPg({connectionString:process.env.DATABASE_URL_UNPOOLED})});
   try {
     const manifest = JSON.parse(await readFile("questions/manifest.json","utf8")) as Record<string,string>;
-    const artifacts=[];
+    const artifacts: {key:string;digest:string;data:Prisma.InputJsonValue}[]=[];
     for (const key of ["aws","claude","interviews","aws-maps"]) {
       const filename=key+".json", raw=await readFile("questions/"+filename,"utf8");
       const digest=createHash("sha256").update(raw).digest("hex");
@@ -20,7 +20,11 @@ async function main() {
       const data=JSON.parse(raw) as Prisma.InputJsonValue;
       artifacts.push({key,digest,data});
     }
-    await prisma.$transaction(artifacts.map(({key,digest,data})=>prisma.catalogArtifact.upsert({where:{key_digest:{key,digest}},create:{key,digest,data},update:{}})));
+    await prisma.$transaction(async tx => {
+      for (const {key,digest,data} of artifacts) {
+        await tx.catalogArtifact.upsert({where:{key_digest:{key,digest}},create:{key,digest,data},update:{}});
+      }
+    }, {timeout:120000,maxWait:15000});
     for(const {key,data} of artifacts)console.log(key+" synced ("+(Array.isArray(data)?data.length:0)+")");
   } finally { await prisma.$disconnect(); }
 }

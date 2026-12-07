@@ -1,0 +1,5 @@
+- [x] Author and validate eight batches totaling 2,000 original questions (480 Cloud, 600 Security, 680 Technology, 240 Billing).
+- [x] Verify identity stability, domain balance, semantic coverage and scoring.
+- [x] Test consolidated artifact in development.
+
+Evidence: 2,000 new unique English IDs, exact domain counts and eight balanced packages; original 3,200 records equal byte-for-value after merge, 150 Spanish translations preserved, other certifications unchanged. Cross-domain peer review sampled 110 questions and corrected identified issues. Generated exercises include 1,495 combined-requirement questions and 505 individually authored questions; no exhaustive semantic uniqueness claim. Python merge tests (2), Vitest (14), 30 sampled 65-question exams, lint, typecheck, build and focused E2E passed. Neon development sync and actual DB fallback passed; Playwright CLI verified 3,000 available and mobile no horizontal overflow. Production catalog synced on 2026-12-07 after explicit approval; all prior records retained, digest verified. No schema changes.
