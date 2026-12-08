@@ -72,7 +72,7 @@ export default async function Study({params,searchParams}:{params:Promise<{sessi
       confirmed={!!item.confirmed} deadline={session.deadlineAt?.toISOString()??null} statuses={items.map(it=>!!it.confirmed||!!it.selected.length)}
       flagged={items.map(it=>!!it.flagged)} currentFlag={!!item.flagged} action={answer} saveDraft={saveDraft}
       bookmark={<form action={toggleBookmark}><PendingButton iconOnly className="quiz-icon quiz-favorite" aria-pressed={marked} aria-label={marked?"Quitar de favoritos":"Añadir a favoritos"} title={marked?"Quitar de favoritos":"Añadir a favoritos"}><QuizIcon name="star" filled={marked}/></PendingButton></form>}
-      question={<><span className="quiz-topic">{q.topic}{q.subtopic?" · "+q.subtopic:""}</span><h2 className="quiz-question whitespace-pre-wrap">{q.text}</h2><QuestionMedia question={q}/></>}
+      question={<><h2 className="quiz-question whitespace-pre-wrap">{q.text}</h2><QuestionMedia question={q}/></>}
       feedback={item.confirmed&&session.mode!=="EXAM"&&<div className="quiz-feedback" role="status"><h3 className={correct?"success":"danger"}>{correct?"Respuesta correcta":"Respuesta incorrecta"}</h3><p>{q.explanation}</p><p><strong>Correctas:</strong> {q.options.filter(o=>q.correct.includes(o.id)).map(o=>o.text).join(" · ")}</p><p className="muted break-all text-xs">Fuente: {/notion\.(so|site|com)|app\.notion/i.test(q.source)?"Apuntes de estudio (referencia privada)":q.source}</p></div>}
       abandon={<form action={abandon}><p className="muted text-sm">Se conservarán tus intentos confirmados. El examen no será corregido.</p><PendingButton className="secondary danger mt-3">Confirmar abandono</PendingButton></form>}
     />

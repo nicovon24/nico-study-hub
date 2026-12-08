@@ -21,6 +21,7 @@ test("expanded CLF bank preserves other certifications and supports new filtered
  await page.getByLabel("Cantidad").fill("1");
  await page.getByRole("button",{name:/Iniciar sesión de estudio/}).click();
  await expect(page.getByText(/A theatre rents infrastructure/)).toBeVisible();
+ await expect(page.getByText("Cloud economics · Demand variability",{exact:true})).toHaveCount(0);
  await page.getByText("Scale capacity down when the release ends",{exact:true}).click();
  await page.getByRole("button",{name:"Confirmar respuesta"}).click();
  await expect(page.getByText("Respuesta correcta",{exact:true})).toBeVisible();

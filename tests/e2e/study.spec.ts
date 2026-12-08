@@ -11,6 +11,7 @@ test.describe("motor de estudio",()=>{
     await page.getByLabel("Cantidad").fill("1");
     await page.getByRole("button",{name:"Iniciar sesión de estudio"}).click();
     await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible({timeout:15000});
+    await expect(page.locator(".quiz-topic")).toHaveCount(0);
     const outsider=await browser.newContext();
     try { const other=await outsider.newPage(); await other.goto(page.url()); await expect(other.getByRole("heading",{name:"Sesión de estudio"})).toHaveCount(0); } finally { await outsider.close(); }
     await page.getByRole("button",{name:"Añadir a favoritos"}).click();
@@ -40,6 +41,7 @@ test.describe("motor de estudio",()=>{
     await page.getByLabel("Cantidad").fill("1");
     await page.getByRole("button",{name:"Iniciar sesión de estudio"}).click();
     await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible();
+    await expect(page.locator(".quiz-topic")).toHaveCount(0);
     await expect(page.getByRole("button",{name:"Quitar de favoritos"})).toBeVisible();
   });
   test("examen conserva borradores y solo corrige al finalizar",async({page})=>{
@@ -49,6 +51,7 @@ test.describe("motor de estudio",()=>{
     await page.getByLabel("Cantidad").fill("2");
     await page.getByRole("button",{name:"Iniciar sesión de estudio"}).click();
     await expect(page.getByRole("heading",{name:"Sesión de estudio"})).toBeVisible({timeout:15000});
+    await expect(page.locator(".quiz-topic")).toHaveCount(0);
     await page.locator("fieldset input").first().check();
     await expect(page.getByText("Borrador guardado automáticamente")).toBeVisible();
     await page.reload();
