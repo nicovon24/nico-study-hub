@@ -5,7 +5,7 @@ Estado: schema y migraciones aplicados en development y production.
 | Entidad | Campos principales | Restricciones |
 |---|---|---|
 | User | id UUID, provider, providerSubject, timezone (IANA), createdAt | unique(provider, providerSubject) |
-| StudySession | id, userId, module, trackId, mode PRACTICE/EXAM/REVIEW, status ACTIVE/COMPLETED/ABANDONED, filters JSON, items JSON (orden, id/version/locale, orden opciones, borrador, tiempo activo), startedAt, deadlineAt?, endedAt?, activeSeconds | FK User; index(userId, startedAt); máximo una pregunta por ID en sesión |
+| StudySession | id, userId, module, trackId, mode PRACTICE/EXAM/REVIEW, status ACTIVE/COMPLETED/ABANDONED, filters JSON, items JSON (orden, id/version/locale, orden opciones, borrador, tiempo activo, anotaciones opcionales: rangos de texto e IDs de opciones tachadas), startedAt, deadlineAt?, endedAt?, activeSeconds | FK User; index(userId, startedAt); máximo una pregunta por ID en sesión |
 | QuestionAttempt | id, userId, sessionId, questionId, questionVersion, locale, module, trackId, topic, subtopic?, difficulty?, type, selectedOptionIds JSON, outcome CORRECT/INCORRECT/SKIPPED, score Int 0/1, responseSeconds, answeredAt, feedback, personalNotes?, snapshot JSON | FK User/Session; unique(sessionId, questionId); indexes(userId, answeredAt), (userId, questionId), (userId, module, topic) |
 | QuestionProgress | userId, questionId, attempts, incorrectCount, consecutiveCorrect, lastOutcome, lastAttemptAt, nextReviewAt? | PK(userId, questionId), index(userId,nextReviewAt); proyección histórica, no consultada ni actualizada; progreso efectivo derivado de intentos de sesiones completadas |
 | Bookmark | userId, questionId, createdAt | PK(userId,questionId) |

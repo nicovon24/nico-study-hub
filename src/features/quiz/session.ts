@@ -4,6 +4,7 @@ import type { Prisma, StudySession } from "@/generated/prisma/client";
 import { bankFor } from "./catalog";
 import { exactMatch, selectQuestions, selectExam, rankReview, shuffle } from "./rules";
 import { deriveProgress } from "./progress";
+import { normalizeAnnotations } from "./annotations";
 import { tracks, type Module, type Filters, type SessionItem } from "./types";
 
 export function itemsOf(session: StudySession): SessionItem[] {
@@ -58,7 +59,7 @@ async function close(tx: Prisma.TransactionClient, session: StudySession, items:
   }
   await tx.studySession.update({ where: { id: session.id }, data: { status: "COMPLETED", endedAt: new Date(), items: json(items), activeSeconds: items.reduce((sum,i)=>sum+i.seconds,0) } });
 }
-export async function submit(userId: string, sessionId: string, index: number, selected: string[], seconds: number, finish: boolean, confirm: boolean, flag: boolean = false) {
+export async function submit(userId: string, sessionId: string, index: number, selected: string[], seconds: number, finish: boolean, confirm: boolean, flag: boolean = false, annotations?:unknown) {
   return db().$transaction(async tx => {
     const session = await lockedSession(tx, userId, sessionId);
     if (!session) return "missing";
@@ -71,6 +72,7 @@ export async function submit(userId: string, sessionId: string, index: number, s
     const item = items[index];
     if (!item || !Number.isFinite(seconds)) throw new Error("Pregunta inválida");
     if (new Set(selected).size !== selected.length || selected.some(id => !item.optionIds.includes(id)) || (item.question.type === "single" && selected.length > 1)) throw new Error("Respuesta inválida");
+    if(annotations!==undefined)item.annotations=normalizeAnnotations(annotations,item.question.text.length,item.optionIds);
     if (!item.confirmed) {
       item.selected = selected;
       item.seconds = Math.min(3600, item.seconds + Math.max(0, Math.floor(seconds)));
@@ -119,4 +121,17 @@ export async function deleteAbandonedSession(userId:string,sessionId:string){
   if(result.count!==1)throw new Error("No se pudo eliminar la sesión");
   return true;
  },{maxWait:15000});
+}
+
+
+export async function saveSessionAnnotations(userId:string,sessionId:string,index:number,annotations:unknown){
+ return db().$transaction(async tx=>{
+  const session=await lockedSession(tx,userId,sessionId);
+  if(!session||session.status!=="ACTIVE"||(session.deadlineAt&&session.deadlineAt<=new Date()))return false;
+  const items=itemsOf(session),item=items[index];
+  if(!Number.isInteger(index)||index<0||!item)return false;
+  item.annotations=normalizeAnnotations(annotations,item.question.text.length,item.optionIds);
+  await tx.studySession.update({where:{id:sessionId},data:{items:json(items)}});
+  return true;
+ },{timeout:120000,maxWait:15000});
 }
