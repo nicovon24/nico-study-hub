@@ -1,6 +1,6 @@
 # Claude Foundations: auditoría del banco y plan de estudio
 
-**Corte:** 20 de diciembre de 2026. Banco técnico `claude` en Neon **development**, digest `16a07dd0ea753a1a91431c8fc3f95b2ebc5bee9cf81f7585f28d4f1bdd8f70f4`. Consultas de solo lectura; no se copiaron esas preguntas al repositorio. El banco Associate original está versionado en `content/`.
+**Corte:** 21 de diciembre de 2026. Banco técnico `claude` en Neon **development y production**, digest `16a07dd0ea753a1a91431c8fc3f95b2ebc5bee9cf81f7585f28d4f1bdd8f70f4`. Consultas de solo lectura; no se copiaron esas preguntas al repositorio. Las preguntas nuevas de Associate y Architect son originales y están versionadas en `content/`.
 
 ## Fuentes de examen
 
@@ -12,35 +12,35 @@ Los nombres y porcentajes provienen de las guías. Los conteos indican **etiquet
 
 ## Salud del catálogo
 
-El banco técnico tiene 120 IDs únicos en inglés, 120 etiquetados para Developer y 92 también para Architect. Las 120 preguntas tienen al menos dos opciones, respuesta válida, explicación y URL de fuente; se detectaron 0 IDs duplicados y 0 estructuras inválidas. Siete son de respuesta múltiple. No hay snippets de código ni grupos de escenarios. Los enunciados promedian 105 caracteres y ninguno supera 169. Esto limita su capacidad de entrenar el análisis de código, trazas y casos extensos que describen las guías.
+El artefacto técnico original tiene 120 IDs únicos en inglés, 120 etiquetados para Developer y 92 también para Architect. La selección visible conserva 100 Developer; 20 IDs dejan de ofrecerse en ese perfil sin borrar el artefacto ni los intentos históricos. Trece de esos 20 permanecen disponibles en Architect y siete quedan solo en sesiones históricas. Las 120 preguntas privadas tienen al menos dos opciones, respuesta válida, explicación y URL de fuente; se detectaron 0 IDs duplicados y 0 estructuras inválidas. Siete son de respuesta múltiple. No hay snippets de código ni grupos de escenarios. Los enunciados promedian 105 caracteres y ninguno supera 169. Esto limita su capacidad de entrenar el análisis de código, trazas y casos extensos que describen las guías.
 
 ## Associate Foundations
 
-Se agregaron **30 preguntas originales** y exclusivas de Associate (CCAO-F), en inglés, con cinco o seis preguntas por dominio salvo Task Definition (cuatro). Son casos de práctica redactados para este proyecto; no se copiaron preguntas oficiales. El examen actual tiene 70 ítems, incluidos 10 no puntuados, y evalúa juicio en escenarios de trabajo: este lote inicial no pretende reproducirlo.
+Associate (CCAO-F) tiene **100 preguntas originales exclusivas** en inglés: las 30 anteriores y 70 nuevas. Son casos de práctica redactados para este proyecto; no se copiaron preguntas oficiales. El examen actual tiene 70 ítems, incluidos 10 no puntuados, y evalúa juicio en escenarios de trabajo: este banco no pretende reproducirlo.
 
-| Dominio de la guía | Peso oficial | Preguntas iniciales |
+| Dominio de la guía | Peso oficial | Preguntas disponibles |
 |---|---:|---:|
-| Task Definition and Prompting | 15% | 4 |
-| Output Evaluation and Quality Control | 20% | 6 |
-| Capability, Model, and Context Selection | 15% | 5 |
-| Workflow Design and Integration | 18% | 5 |
-| Configuration and Knowledge Management | 15% | 5 |
-| Responsible Use, Data Protection, and Governance | 17% | 5 |
+| Task Definition and Prompting | 15% | 15 |
+| Output Evaluation and Quality Control | 20% | 20 |
+| Capability, Model, and Context Selection | 15% | 15 |
+| Workflow Design and Integration | 18% | 18 |
+| Configuration and Knowledge Management | 15% | 15 |
+| Responsible Use, Data Protection, and Governance | 17% | 17 |
 
-**Siguiente revisión editorial:** ampliar el banco con más escenarios de varias preguntas y más ítems de respuesta múltiple; revisar exactitud y actualidad de cada explicación con documentación de producto además de la guía de objetivos. El modo examen permanece bloqueado.
+**Siguiente revisión editorial:** ampliar los escenarios de varias preguntas y los ítems de respuesta múltiple; revisar exactitud y actualidad de cada explicación con documentación de producto además de la guía de objetivos. El modo examen permanece bloqueado.
 
 ## Developer Foundations
 
 | Dominio de la guía | Peso oficial | Preguntas etiquetadas | Porcentaje del banco |
 |---|---:|---:|---:|
-| Agents and Workflows | 17% | 18 | 15% |
-| Applications and Integration | 20% | 22 | 18,3% |
-| Claude Code | 8% | 12 | 10% |
-| Eval, Testing, and Debugging | 10% | 12 | 10% |
-| Model Selection and Optimization | 12% | 14 | 11,7% |
-| Prompt and Context Engineering | 15% | 18 | 15% |
-| Security and Safety | 8% | 12 | 10% |
-| Tools and MCP | 10% | 12 | 10% |
+| Agents and Workflows | 17% | 17 | 17% |
+| Applications and Integration | 20% | 20 | 20% |
+| Claude Code | 8% | 8 | 8% |
+| Eval, Testing, and Debugging | 10% | 10 | 10% |
+| Model Selection and Optimization | 12% | 12 | 12% |
+| Prompt and Context Engineering | 15% | 15 | 15% |
+| Security and Safety | 8% | 8 | 8% |
+| Tools and MCP | 10% | 10 | 10% |
 
 **Cobertura visible:** selección de workflow/agente y ciclo `stop_reason` (C001–C004), streaming y errores de API (C023–C028), evaluación y grounding (C053–C064, C087–C090), controles de seguridad y MCP (C097–C120).
 
@@ -50,19 +50,19 @@ Se agregaron **30 preguntas originales** y exclusivas de Associate (CCAO-F), en 
 
 | Dominio de la guía | Peso oficial | Preguntas etiquetadas | Porcentaje del banco |
 |---|---:|---:|---:|
-| Agentic Architecture & Orchestration | 27% | 24 | 26,1% |
-| Tool Design & MCP Integration | 18% | 15 | 16,3% |
-| Claude Code Configuration & Workflows | 20% | 12 | 13,0% |
-| Prompt Engineering & Structured Output | 20% | 22 | 23,9% |
-| Context Management & Reliability | 15% | 19 | 20,7% |
+| Agentic Architecture & Orchestration | 27% | 24 | 24% |
+| Tool Design & MCP Integration | 18% | 15 | 15% |
+| Claude Code Configuration & Workflows | 20% | 20 | 20% |
+| Prompt Engineering & Structured Output | 20% | 22 | 22% |
+| Context Management & Reliability | 15% | 19 | 19% |
 
 **Cobertura visible:** agentes y coordinación (C001–C018), interfaz de herramientas (C109–C120), Claude Code básico (C041–C052), extracción y validación (C079–C096).
 
-**Brechas prioritarias:** Claude Code está 7 puntos porcentuales por debajo de su peso oficial. Faltan escenarios compartidos de varias preguntas; la guía especifica 60 ítems agrupados en cuatro escenarios de seis posibles. La práctica actual usa preguntas independientes y breves. Agregar casos originales sobre jerarquía de `CLAUDE.md`, `.claude/rules/`, Skills, `.mcp.json`, CI y plan mode; Agent SDK con `AgentDefinition`, `allowedTools`, hooks y handoffs; errores MCP diferenciados; recuperación de contexto mediante estado persistido y revisión humana calibrada.
+**Brechas prioritarias:** ocho preguntas originales nuevas cubren configuración de Claude Code, Skills, MCP, hooks, subagentes, CI y plan mode, pero faltan escenarios compartidos de varias preguntas; la guía especifica 60 ítems agrupados en cuatro escenarios de seis posibles. La práctica actual usa preguntas independientes y breves. Ampliar casos con Agent SDK, errores MCP diferenciados, recuperación de contexto mediante estado persistido y revisión humana calibrada.
 
 ## Decisión de producto
 
-Habilitar **práctica y repaso** de ambos perfiles, manteniendo IDs y respuestas existentes. Bloquear **examen/simulacro** para Claude hasta tener un conjunto revisado por objetivo, casos extensos (especialmente en Architect), ejemplos de código y una distribución validada. Un acierto en el banco actual es progreso de estudio, no predicción de aprobación.
+Habilitar **práctica y repaso** de los tres perfiles, manteniendo IDs y respuestas existentes. Bloquear **examen/simulacro** para Claude hasta tener un conjunto revisado por objetivo, casos extensos (especialmente en Architect) y ejemplos de código. Un acierto en el banco actual es progreso de estudio, no predicción de aprobación.
 
 ## Próximo lote editorial
 

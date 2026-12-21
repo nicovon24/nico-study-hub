@@ -23,24 +23,24 @@ Abrir http://localhost:3000: acceso directo al dashboard. La cookie automática 
 python3 scripts/import-banks.py --source ~/Downloads
 npx tsx scripts/sync-catalog.ts development
 ```
-Los bancos legados se guardan en JSON privado con manifiesto SHA-256 y réplica versionada en Neon para Vercel. Las preguntas originales de entrevistas y Associate viven en `content/`.
+Los bancos legados se guardan en JSON privado con manifiesto SHA-256 y réplica versionada en Neon para Vercel. Las preguntas originales de entrevistas, Associate y Architect viven en `content/`.
 
 ### Inventario de preguntas
 
-**Corte: 20 de diciembre de 2026 — incluye Associate, Developer y Architect Foundations.**
+**Corte: 21 de diciembre de 2026 — 100 preguntas disponibles en cada perfil Claude.**
 
 | Módulo / certificación | IDs únicos | Inglés (EN) | Español (ES) | Estado |
 |---|---:|---:|---:|---|
 | AWS Cloud Practitioner (CLF-C02) | 3.000 | 3.000 | 150 | Disponible |
 | AWS Solutions Architect Associate (SAA-C03) | 1.000 | 1.000 | 0 | Disponible |
 | AWS AI Practitioner (AIF-C01) | 1.000 | 1.000 | 0 | Disponible |
-| Claude (banco técnico compartido + Associate) | 150 | 150 | 0 | Práctica y repaso |
+| Claude (tres perfiles de 100, con preguntas compartidas) | 221 | 221 | 0 | Práctica y repaso |
 | Technical Interviews | 105 | 105 | 0 | Disponible |
-| **Total** | **5.255** | **5.255** | **150** | |
+| **Total** | **5.326** | **5.326** | **150** | |
 
-- **5.405 registros** contando variantes de idioma; las 150 traducciones ES de CLF no son preguntas nuevas.
-- **5.210 preguntas objetivas** en los módulos habilitados y **45 tarjetas abiertas** de entrevistas sin puntuación.
-- Claude comparte 120 preguntas entre Developer (120) y Architect (92); Associate tiene 30 preguntas originales separadas. Los perfiles compartidos no se suman como IDs nuevos.
+- **5.476 registros** contando variantes de idioma; las 150 traducciones ES de CLF no son preguntas nuevas.
+- **5.281 preguntas objetivas** en los módulos habilitados y **45 tarjetas abiertas** de entrevistas sin puntuación.
+- Claude muestra 100 preguntas en cada perfil. Developer y Architect comparten 79 IDs; 7 preguntas del artefacto privado quedan fuera de la selección vigente y se conservan solo para sesiones históricas.
 - Interviews incluye 80 IDs legados y 25 originales; 60 son preguntas objetivas.
 - Las misiones y diagramas de Architecture Game no se incluyen en este conteo.
 

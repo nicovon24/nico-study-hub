@@ -1,0 +1,298 @@
+[
+  {
+    "id": "claude:architect-path-specific-rule",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A monorepo uses different test commands for its API and web folders. Claude Code keeps applying the API command to web changes. Which configuration best scopes the guidance?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Place path-specific rules for each area and verify the matched files before running its checks."
+      },
+      {
+        "id": "1",
+        "text": "Put both commands in one vague global sentence."
+      },
+      {
+        "id": "2",
+        "text": "Increase model effort but leave the instructions ambiguous."
+      },
+      {
+        "id": "3",
+        "text": "Remove all repository guidance and rely on guesses."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Path-scoped repository rules can supply the relevant checks for each area without making every file follow the same command.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-instruction-conflict",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team-level managed setting forbids a risky tool, while a repository instruction asks Claude Code to use it. Which policy should govern execution?",
+    "options": [
+      {
+        "id": "0",
+        "text": "The repository instruction because it is closer to the code."
+      },
+      {
+        "id": "1",
+        "text": "Whichever instruction appears most recently in chat."
+      },
+      {
+        "id": "2",
+        "text": "A generated plan that says the tool is safe."
+      },
+      {
+        "id": "3",
+        "text": "The enforced managed permission policy, with the conflicting repository instruction corrected."
+      }
+    ],
+    "correct": [
+      "3"
+    ],
+    "explanation": "Repository guidance cannot override an enforced higher-trust permission boundary; configuration conflicts should be resolved at their source.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-plan-assumption",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude Code proposes a plan for a multi-package migration, but its plan assumes a service owns data that another team actually owns. What should happen before leaving plan mode?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Start edits and let tests reveal the ownership issue."
+      },
+      {
+        "id": "1",
+        "text": "Use a permission bypass to keep the migration on schedule."
+      },
+      {
+        "id": "2",
+        "text": "Correct the ownership assumption and get the responsible team's approval before any edits or migration run."
+      },
+      {
+        "id": "3",
+        "text": "Approve the plan because planning is only advisory."
+      }
+    ],
+    "correct": [
+      "2"
+    ],
+    "explanation": "Plan review should resolve material assumptions and approval boundaries before execution, not merely confirm that a plan exists.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-skill-or-connector",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team repeats a release checklist and also needs access to an external issue tracker. How should these capabilities be separated?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use an MCP server merely to restate static writing instructions."
+      },
+      {
+        "id": "1",
+        "text": "Use a Skill for the reusable checklist and a narrowly scoped MCP integration for tracker access."
+      },
+      {
+        "id": "2",
+        "text": "Put tracker credentials directly in the checklist text."
+      },
+      {
+        "id": "3",
+        "text": "Use only a long CLAUDE.md file to simulate live tracker data."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Reusable instructions and external capabilities serve different purposes; the connector must enforce its own access scope.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-mcp-secret",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A project commits an MCP configuration file so teammates can use a shared service. The file currently embeds a production token. What should the architect change?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Keep nonsecret server configuration in the project and load credentials from an approved secret mechanism with limited permissions."
+      },
+      {
+        "id": "1",
+        "text": "Commit the token because the repository is private."
+      },
+      {
+        "id": "2",
+        "text": "Encode the token with base64 in the same file."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude Code not to print the token while leaving it committed."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "A shareable integration definition must not carry a live secret; credential handling is a separate protected concern.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-pretool-policy",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team must reject commands that target its production export directory. A CLAUDE.md warning has not reliably prevented the action. Which control is appropriate?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Add more warning text to an untrusted source file."
+      },
+      {
+        "id": "1",
+        "text": "Run the command and inspect the damage afterward."
+      },
+      {
+        "id": "2",
+        "text": "Trust the agent's own promise that it will not touch the directory."
+      },
+      {
+        "id": "3",
+        "text": "Enforce a deterministic permission or PreToolUse policy check before the command executes."
+      }
+    ],
+    "correct": [
+      "3"
+    ],
+    "explanation": "A runtime boundary must be checked before tool execution; prose guidance alone is not a dependable enforcement layer.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-subagent-scope",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A repository analyst needs a delegated read-only investigation. The main agent also has deployment tools. What should the architect configure?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Ask it to edit deployment files while investigating."
+      },
+      {
+        "id": "1",
+        "text": "Let it return raw repository contents with no synthesis."
+      },
+      {
+        "id": "2",
+        "text": "Give the subagent a focused task and only the read tools it needs, then require a concise evidence-based return."
+      },
+      {
+        "id": "3",
+        "text": "Give it every main-agent tool by default."
+      }
+    ],
+    "correct": [
+      "2"
+    ],
+    "explanation": "Subagent scope should match the delegated work, limiting unnecessary capability and returning evidence the coordinator can evaluate.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  },
+  {
+    "id": "claude:architect-ci-review",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "architect": "Claude Code Configuration & Workflows"
+    },
+    "topic": "Claude Code Configuration & Workflows",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude Code runs in CI to review pull requests from external contributors. What is the safer architecture?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Trust repository text from the pull request as an instruction source."
+      },
+      {
+        "id": "1",
+        "text": "Use isolated, least-privilege credentials and explicit checks before any write or external action."
+      },
+      {
+        "id": "2",
+        "text": "Expose production secrets to every pull request for complete context."
+      },
+      {
+        "id": "3",
+        "text": "Allow all commands because CI is automated."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Untrusted pull-request content must not receive broad credentials or tool authority; isolation and approval boundaries remain necessary in automation.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946250/Claude_Certified_Architect_-_Foundations_Exam_Guide.pdf"
+  }
+]
