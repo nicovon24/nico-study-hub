@@ -46,3 +46,4 @@ Proyecto Vercel existente vinculado a GitHub. Migraciones probadas en developmen
 - [x] Revisar el banco compartido de 120 preguntas en Neon development contra las guías actuales de CCDV-F y CCAR-F; cobertura y brechas en [CLAUDE_FOUNDATIONS_AUDIT.md](CLAUDE_FOUNDATIONS_AUDIT.md).
 - [x] Habilitar práctica y repaso para ambos perfiles con conteos reales; mantener el modo examen bloqueado hasta ampliar y validar el banco.
 - [x] Añadir Associate Foundations con 30 preguntas originales distribuidas entre los seis dominios de la guía CCAO-F actual; práctica y repaso sin simulacro.
+- [x] Llevar Associate, Developer y Architect a 100 preguntas disponibles cada uno, preservando el artefacto privado y el historial.
