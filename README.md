@@ -2,7 +2,7 @@
 
 **Producción: https://nico-study-hub.vercel.app**
 
-AWS e Interviews están disponibles para estudio. Claude se muestra como **In progress**; su catálogo se conserva para habilitarlo más adelante. Las sesiones incluyen vista compacta y pantalla completa, con interfaz específica para examen.
+AWS e Interviews están disponibles para estudio. Claude ofrece práctica y repaso de Associate, Developer y Architect Foundations con bancos propios; el simulacro de Claude sigue pendiente por las brechas de cobertura y formato documentadas en la [auditoría](docs/CLAUDE_FOUNDATIONS_AUDIT.md). Las sesiones incluyen vista compacta y pantalla completa, con interfaz específica para examen en los módulos que lo permiten.
 
 Plataforma personal de estudio: AWS, Claude y entrevistas. Next.js App Router, TypeScript, Tailwind, Prisma, Neon y Recharts. [Roadmap](docs/TASKS.md).
 
@@ -23,24 +23,24 @@ Abrir http://localhost:3000: acceso directo al dashboard. La cookie automática 
 python3 scripts/import-banks.py --source ~/Downloads
 npx tsx scripts/sync-catalog.ts development
 ```
-Los bancos legados se guardan en JSON privado con manifiesto SHA-256 y réplica versionada en Neon para Vercel. Las preguntas originales de entrevistas viven en `content/`.
+Los bancos legados se guardan en JSON privado con manifiesto SHA-256 y réplica versionada en Neon para Vercel. Las preguntas originales de entrevistas y Associate viven en `content/`.
 
 ### Inventario de preguntas
 
-**Corte: 7 de diciembre de 2026 — catálogo local y de producción, ampliación CLF publicada.**
+**Corte: 20 de diciembre de 2026 — incluye Associate, Developer y Architect Foundations.**
 
 | Módulo / certificación | IDs únicos | Inglés (EN) | Español (ES) | Estado |
 |---|---:|---:|---:|---|
 | AWS Cloud Practitioner (CLF-C02) | 3.000 | 3.000 | 150 | Disponible |
 | AWS Solutions Architect Associate (SAA-C03) | 1.000 | 1.000 | 0 | Disponible |
 | AWS AI Practitioner (AIF-C01) | 1.000 | 1.000 | 0 | Disponible |
-| Claude (banco compartido) | 120 | 120 | 0 | In progress |
+| Claude (banco técnico compartido + Associate) | 150 | 150 | 0 | Práctica y repaso |
 | Technical Interviews | 105 | 105 | 0 | Disponible |
-| **Total** | **5.225** | **5.225** | **150** | |
+| **Total** | **5.255** | **5.255** | **150** | |
 
-- **5.375 registros** contando variantes de idioma; las 150 traducciones ES de CLF no son preguntas nuevas.
-- **5.180 preguntas objetivas** (5.060 en módulos habilitados) y **45 tarjetas abiertas** de entrevistas sin puntuación.
-- Claude comparte preguntas entre Developer (120) y Architect (92); no se suman ambos perfiles.
+- **5.405 registros** contando variantes de idioma; las 150 traducciones ES de CLF no son preguntas nuevas.
+- **5.210 preguntas objetivas** en los módulos habilitados y **45 tarjetas abiertas** de entrevistas sin puntuación.
+- Claude comparte 120 preguntas entre Developer (120) y Architect (92); Associate tiene 30 preguntas originales separadas. Los perfiles compartidos no se suman como IDs nuevos.
 - Interviews incluye 80 IDs legados y 25 originales; 60 son preguntas objetivas.
 - Las misiones y diagramas de Architecture Game no se incluyen en este conteo.
 

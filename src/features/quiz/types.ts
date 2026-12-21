@@ -14,6 +14,6 @@ export type Filters = {
 export type SessionItem = { question: Question; optionIds: string[]; selected: string[]; seconds: number; confirmed?: boolean; flagged?: boolean; annotations?: QuestionAnnotations };
 export const tracks = {
   aws: { "CLF-C02": "Cloud Practitioner", "AIF-C01": "AI Practitioner", "SAA-C03": "Solutions Architect Associate" },
-  claude: { developer: "Developer Foundations", architect: "Architect Foundations" },
+  claude: { associate: "Associate Foundations (CCAO-F)", developer: "Developer Foundations (CCDV-F)", architect: "Architect Foundations (CCAR-F)" },
   interviews: { general: "General", backend: "Backend", fullstack: "Full Stack", ai: "AI Engineering", fde: "FDE" },
 } as const;

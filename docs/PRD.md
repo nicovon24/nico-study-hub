@@ -6,7 +6,7 @@ Una aplicación web personal que unifica bancos de certificaciones y entrevistas
 
 ## Alcance funcional
 - Dashboard, AWS, Claude, Interviews, History, Analytics; navegación responsive, tema claro/oscuro persistente, estados vacíos y accesibilidad de teclado.
-- AWS: CLF-C02, AIF-C01, SAA-C03. Claude: Developer Foundations y Architect Foundations (nombres de perfiles de origen, no afirmación de acreditación oficial). Interviews: perfiles General, Backend, Full Stack, AI/FDE; taxonomía basada en fuentes.
+- AWS: CLF-C02, AIF-C01, SAA-C03. Claude: Associate, Developer y Architect Foundations como perfiles de práctica, sin afirmar acreditación oficial. Interviews: perfiles General, Backend, Full Stack, AI/FDE; taxonomía basada en fuentes.
 - Motor común: tema/subtema, dificultad, idioma disponible, cantidad, aleatorización sin repetición, opciones mezcladas, respuesta única/múltiple, navegación, favoritos, explicación y referencias.
 - Práctica: entrega por pregunta, feedback inmediato, respuesta confirmada inmutable.
 - Examen: borradores editables, temporizador persistente, corrección al finalizar/expirar, omitidas visibles, resultado y revisión.

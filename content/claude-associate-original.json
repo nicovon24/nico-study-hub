@@ -1,0 +1,1113 @@
+[
+  {
+    "id": "claude:associate-onboarding-email",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Task Definition and Prompting"
+    },
+    "topic": "Task Definition and Prompting",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "An operations lead asks Claude to write an onboarding email for new contractors. The first draft assumes they are employees and promises benefits they do not receive. What is the best next prompt?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Ask for a warmer tone and keep the rest unchanged."
+      },
+      {
+        "id": "1",
+        "text": "Provide the contractor audience, approved benefits policy, required actions, and a request to avoid unsupported promises."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to invent a more welcoming benefits package."
+      },
+      {
+        "id": "3",
+        "text": "Send the draft and correct it if a contractor asks."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "The task needs its audience, source policy, constraints, and output requirements stated explicitly before another draft is used.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-quarterly-review",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Task Definition and Prompting"
+    },
+    "topic": "Task Definition and Prompting",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A project lead needs a quarterly review from eight team reports with inconsistent terminology and one missing month. Which workflow is most reliable?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Request a final executive summary from all files in one prompt."
+      },
+      {
+        "id": "1",
+        "text": "Summarize each report, reconcile terminology and the missing period, then synthesize and check the final review."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to fill the missing month with a plausible trend."
+      },
+      {
+        "id": "3",
+        "text": "Use a larger model and skip intermediate checks."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Staged analysis and a validation checkpoint make gaps visible before synthesis; a model tier alone does not repair missing evidence.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-vague-brief",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Task Definition and Prompting"
+    },
+    "topic": "Task Definition and Prompting",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A client brief generated from 'tell me about this market' is generic and ignores the client's decision deadline. Which change addresses the main cause?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Repeat the same request several times and pick the longest response."
+      },
+      {
+        "id": "1",
+        "text": "Specify the decision, audience, time horizon, source material, and format needed for the brief."
+      },
+      {
+        "id": "2",
+        "text": "Ask for more confident wording."
+      },
+      {
+        "id": "3",
+        "text": "Move the request to an incognito chat."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "The prompt omitted the business objective and constraints. A precise brief gives Claude the context needed to produce useful work.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-prompt-diagnosis",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Task Definition and Prompting"
+    },
+    "topic": "Task Definition and Prompting",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A support manager asks for a two-column escalation table, but Claude returns prose. The original request did not define columns or escalation thresholds. What should the manager do first?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Specify the columns, threshold rules, and an example row, then regenerate."
+      },
+      {
+        "id": "1",
+        "text": "Switch to a faster model."
+      },
+      {
+        "id": "2",
+        "text": "Treat the prose as the final table."
+      },
+      {
+        "id": "3",
+        "text": "Add an instruction to never ask questions."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "The output gap follows from absent structure and decision criteria; revising those requirements is the direct correction.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-cited-figures",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A draft supplier comparison includes three precise savings percentages and citations. The analyst has not opened the linked documents. What is required before sending it to procurement?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use the figures because citations are present."
+      },
+      {
+        "id": "1",
+        "text": "Ask Claude whether its citations are correct."
+      },
+      {
+        "id": "2",
+        "text": "Check each figure against the cited source and remove or flag unsupported claims."
+      },
+      {
+        "id": "3",
+        "text": "Delete every number, including verified ones."
+      }
+    ],
+    "correct": [
+      "2"
+    ],
+    "explanation": "A citation is a lead for verification, not proof. Procurement decisions require checking precise claims against source evidence.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-meeting-summary",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude summarizes a meeting and assigns an action to someone who was absent. The summary is for an internal working draft. What is the best response?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Publish it as-is because the stakes are internal."
+      },
+      {
+        "id": "1",
+        "text": "Correct the assignment against notes or participants before using the summary."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to make the action sound less definite."
+      },
+      {
+        "id": "3",
+        "text": "Discard all AI assistance for meeting notes."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Even an internal draft needs correction where it could cause an incorrect handoff; review depth should match the consequence.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-exact-calculation",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A finance coordinator needs exact totals from a spreadsheet that Claude described correctly but summed incorrectly in prose. Which approach best supports the final result?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use the prose total after asking Claude to be more careful."
+      },
+      {
+        "id": "1",
+        "text": "Use code-executed analysis or a spreadsheet formula, then reconcile the computed totals with the source rows."
+      },
+      {
+        "id": "2",
+        "text": "Round all totals so small errors disappear."
+      },
+      {
+        "id": "3",
+        "text": "Choose a more creative model."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Exact arithmetic should be executed and checked against source data, rather than trusted from a fluent prose answer.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-regional-adaptation",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude drafts a customer notice from a global template. One region has a different cancellation policy. Which review is necessary before external delivery?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Check the notice against the region's approved policy and adapt the affected language."
+      },
+      {
+        "id": "1",
+        "text": "Send the global version because the template is approved."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to hide the cancellation paragraph."
+      },
+      {
+        "id": "3",
+        "text": "Switch the output to a PDF without changing its content."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Fitness for purpose includes regional policy and audience requirements; external delivery needs review of the relevant exception.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-missing-segment",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "multiple",
+    "text": "A research summary gives a persuasive recommendation but omits one of four customer segments required by the brief. Select TWO useful checks before delivery.",
+    "options": [
+      {
+        "id": "0",
+        "text": "Compare the output against the original requirements checklist."
+      },
+      {
+        "id": "1",
+        "text": "Approve it because the recommendation is persuasive."
+      },
+      {
+        "id": "2",
+        "text": "Inspect source material for the omitted segment and update the synthesis."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude to state that all segments were considered without adding evidence."
+      }
+    ],
+    "correct": [
+      "0",
+      "2"
+    ],
+    "explanation": "Completeness must be checked against the brief, and the omitted segment needs source-backed analysis before delivery.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-biased-language",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Output Evaluation and Quality Control"
+    },
+    "topic": "Output Evaluation and Quality Control",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "An HR team uses Claude to draft interview feedback. The draft describes one candidate with personality labels unsupported by the interview notes. What should the reviewer do?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Keep the labels because Claude is neutral."
+      },
+      {
+        "id": "1",
+        "text": "Replace the labels with evidence tied to job criteria and request human review where the record is insufficient."
+      },
+      {
+        "id": "2",
+        "text": "Ask for stronger adjectives."
+      },
+      {
+        "id": "3",
+        "text": "Publish the feedback without identifying the source notes."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Evaluation must be grounded in job-relevant evidence and checked for bias; unsupported character judgments require correction.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-recurring-project",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Capability, Model, and Context Selection"
+    },
+    "topic": "Capability, Model, and Context Selection",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team prepares the same weekly client update using stable instructions and a small set of reference documents. Which Claude capability gives the team the most suitable shared context?",
+    "options": [
+      {
+        "id": "0",
+        "text": "A new unrelated chat every week."
+      },
+      {
+        "id": "1",
+        "text": "A Project with scoped instructions and relevant knowledge."
+      },
+      {
+        "id": "2",
+        "text": "An incognito chat with no persistent context."
+      },
+      {
+        "id": "3",
+        "text": "A higher effort setting alone."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "A Project keeps reusable instructions and scoped knowledge together for a recurring workflow.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-visual-deliverable",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Capability, Model, and Context Selection"
+    },
+    "topic": "Capability, Model, and Context Selection",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A manager wants an interactive draft dashboard that colleagues can inspect and refine, rather than another long chat message. Which Claude capability is the better starting point?",
+    "options": [
+      {
+        "id": "0",
+        "text": "An Artifact."
+      },
+      {
+        "id": "1",
+        "text": "Memory."
+      },
+      {
+        "id": "2",
+        "text": "A connector only."
+      },
+      {
+        "id": "3",
+        "text": "A shorter chat response."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Artifacts fit standalone visual or interactive deliverables that can be inspected and iterated on.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-fresh-research",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Capability, Model, and Context Selection"
+    },
+    "topic": "Capability, Model, and Context Selection",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A strategy note depends on policy announcements from this week. The team only has a six-month-old upload. What should they use?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Rely on model memory because it is faster."
+      },
+      {
+        "id": "1",
+        "text": "Use current research or an approved live source, then verify citations and dates."
+      },
+      {
+        "id": "2",
+        "text": "Reuse the old upload and remove its date."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude to predict the missing announcements."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Freshness is part of source fitness; current research with date and citation checks is needed for recent developments.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-model-choice",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Capability, Model, and Context Selection"
+    },
+    "topic": "Capability, Model, and Context Selection",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A high-volume team classifies routine internal requests, and a faster model meets its measured quality target. What is the sound default?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use the fastest option that meets the quality and risk requirements, escalating harder cases when needed."
+      },
+      {
+        "id": "1",
+        "text": "Always use the most capable model regardless of task."
+      },
+      {
+        "id": "2",
+        "text": "Choose by model name alone without measuring results."
+      },
+      {
+        "id": "3",
+        "text": "Reduce review controls to save latency."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Model and effort choice should reflect measured quality, stakes, speed, and cost rather than a universal preference.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-memory-correction",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Capability, Model, and Context Selection"
+    },
+    "topic": "Capability, Model, and Context Selection",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude repeatedly brings an old client's name into a new client's drafts. The work spans several sessions. Which action best restores useful context?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Add more unrelated documents to the same conversation."
+      },
+      {
+        "id": "1",
+        "text": "Review and remove the stale memory and separate the new client's work into its own Project."
+      },
+      {
+        "id": "2",
+        "text": "Ignore the issue because memory is automatically correct."
+      },
+      {
+        "id": "3",
+        "text": "Use incognito for every task while keeping the stale memory."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Persistent context can be wrong or cross workstreams; correct the memory and isolate client knowledge.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-weekly-digest",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Workflow Design and Integration"
+    },
+    "topic": "Workflow Design and Integration",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team manually produces a weekly digest from approved Drive files, then a manager checks it before distribution. Which design is most repeatable?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use an approved connector, a documented Skill or Project workflow, and a human review step before sending."
+      },
+      {
+        "id": "1",
+        "text": "Paste different files into an unstructured chat each week and send the first output."
+      },
+      {
+        "id": "2",
+        "text": "Let Claude invent missing updates to keep the digest complete."
+      },
+      {
+        "id": "3",
+        "text": "Remove the manager review because automation is the goal."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Reusable instructions and approved sources improve consistency, while human review remains appropriate for outward distribution.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-delegate-approval",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Workflow Design and Integration"
+    },
+    "topic": "Workflow Design and Integration",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A grant application workflow includes extracting requirements, drafting answers, and approving legal commitments. Which division of work is appropriate?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Delegate all steps, including legal approval, to Claude."
+      },
+      {
+        "id": "1",
+        "text": "Use Claude for extraction and drafts, with humans verifying sources and approving commitments."
+      },
+      {
+        "id": "2",
+        "text": "Keep every step manual because one step is sensitive."
+      },
+      {
+        "id": "3",
+        "text": "Let Claude approve if the draft sounds confident."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "AI can assist reversible preparation; accountable humans retain verification and consequential approvals.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-research-sequence",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Workflow Design and Integration"
+    },
+    "topic": "Workflow Design and Integration",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A policy analyst must deliver a recommendation based on several conflicting sources. Which sequence is strongest?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Write the recommendation first, then look for supporting sources."
+      },
+      {
+        "id": "1",
+        "text": "Collect and date sources, identify conflicts, analyze evidence, then synthesize with explicit uncertainty and review."
+      },
+      {
+        "id": "2",
+        "text": "Choose the newest source automatically and omit the rest."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude to resolve every conflict without showing evidence."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "An end-to-end research workflow preserves provenance and uncertainty before recommending action.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-team-handoff",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Workflow Design and Integration"
+    },
+    "topic": "Workflow Design and Integration",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A colleague will take over a recurring customer brief next month. What should be handed over to make the Claude-supported workflow reproducible?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Only the last finished brief."
+      },
+      {
+        "id": "1",
+        "text": "The Project or approved source set, persistent instructions, reusable steps, validation criteria, and ownership of final review."
+      },
+      {
+        "id": "2",
+        "text": "Only a link to Claude's home page."
+      },
+      {
+        "id": "3",
+        "text": "A single prompt with no source or review information."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "A repeatable workflow needs sources, configuration, steps, validation, and clear human ownership for the next operator.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-stakeholder-claim",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Workflow Design and Integration"
+    },
+    "topic": "Workflow Design and Integration",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A sponsor asks whether a new Claude workflow can deliver error-free client reports without review. What is the best answer?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Promise zero errors to secure adoption."
+      },
+      {
+        "id": "1",
+        "text": "Explain likely benefits, failure modes, validation steps, and the human review that remains."
+      },
+      {
+        "id": "2",
+        "text": "Say Claude cannot help with reports at all."
+      },
+      {
+        "id": "3",
+        "text": "Avoid discussing limitations until after rollout."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Stakeholders need a realistic capability statement and explicit oversight, without overstating or dismissing the tool.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-configuration-layer",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Configuration and Knowledge Management"
+    },
+    "topic": "Configuration and Knowledge Management",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A recurring proposal workflow needs a consistent tone, current product facts, and a repeatable formatting procedure. Which setup assigns each requirement to the right layer?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Put all three in one chat message for every run."
+      },
+      {
+        "id": "1",
+        "text": "Use Project instructions for tone, curated knowledge for facts, and a Skill or documented workflow for formatting steps."
+      },
+      {
+        "id": "2",
+        "text": "Store product facts only in memory and never update them."
+      },
+      {
+        "id": "3",
+        "text": "Use a larger model instead of configuration."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Persistent behavior, source facts, and repeatable process have different homes; separating them makes maintenance easier.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-retired-policy",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Configuration and Knowledge Management"
+    },
+    "topic": "Configuration and Knowledge Management",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A Project starts citing a policy that the organization retired last quarter. Its instructions have not changed. What should be checked first?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Replace or remove the stale knowledge source and verify any related memory."
+      },
+      {
+        "id": "1",
+        "text": "Rewrite every prompt to demand confidence."
+      },
+      {
+        "id": "2",
+        "text": "Increase effort and keep the retired document."
+      },
+      {
+        "id": "3",
+        "text": "Assume the model has learned the new policy automatically."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "A stale knowledge source is the direct cause to investigate before changing unrelated prompt instructions.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-connector-or-upload",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Configuration and Knowledge Management"
+    },
+    "topic": "Configuration and Knowledge Management",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A team answers questions about a policy folder that changes daily. Which source strategy is more suitable?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Use an approved connector to the maintained folder and check access, rather than relying on a static upload."
+      },
+      {
+        "id": "1",
+        "text": "Upload one copy now and assume it stays current."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to infer future changes."
+      },
+      {
+        "id": "3",
+        "text": "Mix the folder with unrelated client files in one Project."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Maintained connected knowledge can stay current, while a one-time upload becomes stale and unrelated files add noise.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-persistent-instruction",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Configuration and Knowledge Management"
+    },
+    "topic": "Configuration and Knowledge Management",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Every customer update must use the team's approved terminology, but each update has a different account and deadline. Where should these details go?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Put terminology in persistent Project instructions; provide account and deadline in each request."
+      },
+      {
+        "id": "1",
+        "text": "Put every account deadline in persistent instructions forever."
+      },
+      {
+        "id": "2",
+        "text": "Omit the terminology and rely on Claude's style."
+      },
+      {
+        "id": "3",
+        "text": "Use memory for all client-specific facts without review."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Stable rules belong in persistent instructions, while variable task details belong in the individual request.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-quality-regression",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Configuration and Knowledge Management"
+    },
+    "topic": "Configuration and Knowledge Management",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A Project's drafts suddenly include an unrelated department's phrases. The Skill version is unchanged. What is the best first diagnostic?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Inspect recently added knowledge and memory for cross-workstream contamination."
+      },
+      {
+        "id": "1",
+        "text": "Replace the model immediately."
+      },
+      {
+        "id": "2",
+        "text": "Add a command to make the prose longer."
+      },
+      {
+        "id": "3",
+        "text": "Ignore the change because the Skill did not change."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Changed knowledge or accumulated memory can explain a new regression even when the workflow instructions are stable.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-sensitive-export",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Responsible Use, Data Protection, and Governance"
+    },
+    "topic": "Responsible Use, Data Protection, and Governance",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "An analyst wants Claude to examine an employee export containing names, salaries, and free-text comments. Policy permits only de-identified data in AI tools. What is the correct first step?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Upload the full file and ask Claude to anonymize it afterward."
+      },
+      {
+        "id": "1",
+        "text": "De-identify identifiers and inspect free-text comments before uploading, then use approved controls."
+      },
+      {
+        "id": "2",
+        "text": "Use an incognito chat with the original file because it is private."
+      },
+      {
+        "id": "3",
+        "text": "Share the full export in a restricted Project."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "De-identification must happen before disclosure to the tool, including indirect identifiers in free text.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-untrusted-skill",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Responsible Use, Data Protection, and Governance"
+    },
+    "topic": "Responsible Use, Data Protection, and Governance",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A third-party Skill for drafting reports asks for broad access to an entire customer Drive. The task needs only one approved folder. What should the owner do?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Grant broad access because Skills are reusable."
+      },
+      {
+        "id": "1",
+        "text": "Review the Skill and connector permissions, then restrict access to the minimum approved source."
+      },
+      {
+        "id": "2",
+        "text": "Use the Skill in an incognito chat without reviewing permissions."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude to promise not to read other folders."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Third-party capabilities need trust review and least-privilege access; a prompt promise cannot replace permission controls.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-restricted-code",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Responsible Use, Data Protection, and Governance"
+    },
+    "topic": "Responsible Use, Data Protection, and Governance",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "An organization forbids uploading proprietary source code to external AI services. A developer has a bug report and wants to paste a private repository into Claude. What is appropriate?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Follow the policy and use an approved environment or a non-sensitive description; seek authorization before sharing code."
+      },
+      {
+        "id": "1",
+        "text": "Paste the repository but delete the chat afterward."
+      },
+      {
+        "id": "2",
+        "text": "Rename the files before upload."
+      },
+      {
+        "id": "3",
+        "text": "Ask Claude not to remember the code."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Organizational policy governs disclosure. Retention or naming changes do not authorize an otherwise prohibited upload.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-high-stakes-advice",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Responsible Use, Data Protection, and Governance"
+    },
+    "topic": "Responsible Use, Data Protection, and Governance",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "Claude proposes a financial recommendation from a client spreadsheet and cites a figure that may be wrong. The recommendation will affect a real decision. What is required?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Send it if it sounds well reasoned."
+      },
+      {
+        "id": "1",
+        "text": "Verify the figure and calculations independently, document uncertainty, and obtain accountable human review."
+      },
+      {
+        "id": "2",
+        "text": "Ask Claude to remove the citation but keep the recommendation."
+      },
+      {
+        "id": "3",
+        "text": "Use a more confident tone."
+      }
+    ],
+    "correct": [
+      "1"
+    ],
+    "explanation": "Higher-stakes outputs require independent evidence checks and accountable human judgment before action.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  },
+  {
+    "id": "claude:associate-incognito-limits",
+    "version": "1",
+    "locale": "en",
+    "module": "claude",
+    "tracks": {
+      "associate": "Responsible Use, Data Protection, and Governance"
+    },
+    "topic": "Responsible Use, Data Protection, and Governance",
+    "subtopic": null,
+    "difficulty": null,
+    "type": "single",
+    "text": "A colleague says an incognito chat makes it acceptable to upload confidential customer records despite company policy. Which response is correct?",
+    "options": [
+      {
+        "id": "0",
+        "text": "Incognito changes some history or memory behavior but does not override data-classification and upload policy."
+      },
+      {
+        "id": "1",
+        "text": "Incognito automatically anonymizes every uploaded record."
+      },
+      {
+        "id": "2",
+        "text": "Company policy applies only to normal chats."
+      },
+      {
+        "id": "3",
+        "text": "Any chat is acceptable if the file is deleted afterward."
+      }
+    ],
+    "correct": [
+      "0"
+    ],
+    "explanation": "Memory and history controls do not change what information is disclosed or the organization's rules for handling it.",
+    "source": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+  }
+]
