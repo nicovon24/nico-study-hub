@@ -46,6 +46,7 @@ test("Next.js serves the two architecture campaigns and preserves local progress
 });
 
 test("reopening from Dashboard restores the exact solved level and each campaign's last level", async ({page}) => {
+  test.skip(process.env.STUDY_DB_ENV!=="development", "Dashboard requiere Neon development");
   await page.goto("/architecture-game");
   const lab=page.frameLocator('iframe[title^="Red Bird Lab"]');
   await lab.locator("#skipTutorial").click();
