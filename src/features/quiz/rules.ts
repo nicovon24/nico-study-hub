@@ -1,4 +1,6 @@
-import type { Filters, Question } from "./types";
+import type { Filters, Module, Question } from "./types";
+
+export const studyModes = (module: Module) => module === "claude" ? ["PRACTICE", "REVIEW"] as const : ["PRACTICE", "EXAM", "REVIEW"] as const;
 
 export function exactMatch(correct: string[], selected: string[]) {
   return selected.length === correct.length && new Set(selected).size === selected.length && correct.every(id => selected.includes(id));

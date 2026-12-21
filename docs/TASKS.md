@@ -40,3 +40,9 @@ Proyecto Vercel existente vinculado a GitHub. Migraciones probadas en developmen
 - [x] Pantalla de preguntas compacta, iconos accesibles, navegación plegable y fullscreen.
 - [x] Examen: tarjetas de respuestas, pie fijo con progreso y avance/omisión; corrección al finalizar.
 - [x] Claude visible como In progress, sin iniciar nuevas sesiones; datos existentes conservados.
+
+## Claude Foundations
+
+- [x] Revisar el banco compartido de 120 preguntas en Neon development contra las guías actuales de CCDV-F y CCAR-F; cobertura y brechas en [CLAUDE_FOUNDATIONS_AUDIT.md](CLAUDE_FOUNDATIONS_AUDIT.md).
+- [x] Habilitar práctica y repaso para ambos perfiles con conteos reales; mantener el modo examen bloqueado hasta ampliar y validar el banco.
+- [x] Añadir Associate Foundations con 30 preguntas originales distribuidas entre los seis dominios de la guía CCAO-F actual; práctica y repaso sin simulacro.

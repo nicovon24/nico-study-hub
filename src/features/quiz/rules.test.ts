@@ -1,11 +1,16 @@
 import { expect, test } from "vitest";
-import { exactMatch, selectQuestions } from "./rules";
+import { exactMatch, selectQuestions, studyModes } from "./rules";
 import type { Question } from "./types";
 const q: Question = { id:"aws:a", version:"1", locale:"en", module:"aws", tracks:{ "CLF-C02":"Cloud" }, topic:"Cloud", subtopic:"IAM", difficulty:null, type:"multiple", text:"Test", options:[{id:"a",text:"A"},{id:"b",text:"B"},{id:"c",text:"C"}], correct:["a","b"], explanation:"Test",source:"" };
 test("multi-answer exact set; duplicates and omissions fail", () => {
   expect(exactMatch(["a","b"],["b","a"])).toBe(true);
   expect(exactMatch(["a","b"],["a"])).toBe(false);
   expect(exactMatch(["a","b"],["a","a"])).toBe(false);
+});
+test("Claude permite práctica y repaso, mientras AWS e Interviews conservan examen", () => {
+  expect(studyModes("claude")).toEqual(["PRACTICE", "REVIEW"]);
+  expect(studyModes("aws")).toContain("EXAM");
+  expect(studyModes("interviews")).toContain("EXAM");
 });
 test("selects matching unique question ids, no fabricated difficulty", () => {
   const filters={track:"CLF-C02",topic:"",subtopic:"",difficulty:"",locale:"en"};

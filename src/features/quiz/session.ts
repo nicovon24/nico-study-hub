@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma, StudySession } from "@/generated/prisma/client";
 import { bankFor } from "./catalog";
-import { exactMatch, selectQuestions, selectExam, rankReview, shuffle } from "./rules";
+import { exactMatch, selectQuestions, selectExam, rankReview, shuffle, studyModes } from "./rules";
 import { deriveProgress } from "./progress";
 import { normalizeAnnotations } from "./annotations";
 import { tracks, type Module, type Filters, type SessionItem } from "./types";
@@ -14,7 +14,7 @@ const json = (items: SessionItem[]) => items as unknown as Prisma.InputJsonValue
 const validModes = ["PRACTICE", "EXAM", "REVIEW"] as const;
 type Mode = typeof validModes[number];
 export async function startSession(userId: string, module: Module, filters: Filters, count: number, mode: Mode, review: string) {
-  if (!Object.hasOwn(tracks, module) || !Object.hasOwn(tracks[module], filters.track) || !validModes.includes(mode) || !Number.isInteger(count) || count < 1 || count > 100) throw new Error("Configuración inválida");
+  if (!Object.hasOwn(tracks, module) || !Object.hasOwn(tracks[module], filters.track) || !validModes.includes(mode) || !studyModes(module).some(allowed => allowed === mode) || !Number.isInteger(count) || count < 1 || count > 100) throw new Error("Configuración inválida");
   const source = await bankFor(module);
   const bank = module==="claude"?source.map(q=>({...q,topic:q.tracks[filters.track]??q.topic})):source;
   let selected;

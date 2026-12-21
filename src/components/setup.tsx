@@ -3,7 +3,7 @@ import { PendingButton } from "./pending-button";
 import { useState } from "react";
 
 type Meta = { id: string; locale: string; tracks: Record<string,string>; topic:string; subtopic:string|null; difficulty:string|null };
-export function Setup({ module, trackLabels, questions, action, initialReview, initialTrack, initialLocale }: { module:string; trackLabels:Record<string,string>; questions:Meta[]; action:(data:FormData)=>Promise<void>; initialReview?:string; initialTrack?:string; initialLocale?:string }) {
+export function Setup({ module, trackLabels, questions, action, initialReview, initialTrack, initialLocale, allowExam=true }: { module:string; trackLabels:Record<string,string>; questions:Meta[]; action:(data:FormData)=>Promise<void>; initialReview?:string; initialTrack?:string; initialLocale?:string; allowExam?:boolean }) {
   const [track,setTrack]=useState(initialTrack&&Object.hasOwn(trackLabels,initialTrack)?initialTrack:Object.keys(trackLabels)[0]);
   const [locale,setLocale]=useState(initialLocale==="es"?"es":"en");
   const [topic,setTopic]=useState("");
@@ -27,7 +27,7 @@ export function Setup({ module, trackLabels, questions, action, initialReview, i
       <div className="field"><label htmlFor="topic">Tema</label><select id="topic" name="topic" value={topic} onChange={e=>{setTopic(e.target.value);setSubtopic("");setDifficulty("");}}><option value="">Todos</option>{topics.map(t=><option key={t}>{t}</option>)}</select></div>
       <div className="field"><label htmlFor="subtopic">Subtema</label><select id="subtopic" name="subtopic" value={subtopic} onChange={e=>setSubtopic(e.target.value)}><option value="">Todos</option>{subs.map(t=><option key={t}>{t}</option>)}</select></div>
       <div className="field"><label htmlFor="difficulty">Dificultad</label><select id="difficulty" name="difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="">Todas</option>{levels.map(t=><option key={t}>{t}</option>)}</select></div>
-      <div className="field"><label htmlFor="mode">Modo</label><select id="mode" name="mode" value={mode} onChange={e=>setMode(e.target.value)}><option value="PRACTICE">Práctica</option><option value="EXAM">Examen</option><option value="REVIEW">Repaso</option></select></div>
+      <div className="field"><label htmlFor="mode">Modo</label><select id="mode" name="mode" value={mode} onChange={e=>setMode(e.target.value)}><option value="PRACTICE">Práctica</option>{allowExam&&<option value="EXAM">Examen</option>}<option value="REVIEW">Repaso</option></select></div>
       {mode==="REVIEW"&&<div className="field"><label htmlFor="review">Repasar</label><select id="review" name="review" defaultValue={initialReview??"recommended"}><option value="recommended">Recomendado</option><option value="incorrect">Incorrectas</option><option value="weak">Temas débiles</option><option value="recurrent">Errores recurrentes</option><option value="favorites">Favoritas</option><option value="due">Vencidas</option><option value="unseen">Sin practicar</option></select></div>}
       <div className="field"><label htmlFor="count">Cantidad</label><input type="number" id="count" name="count" min={1} max={Math.max(1,Math.min(100,available))} defaultValue={Math.min(10,available||1)} required/></div>
     </div>
